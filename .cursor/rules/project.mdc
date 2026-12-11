@@ -1,0 +1,26 @@
+---
+alwaysApply: true
+---
+
+PROJECT: Cybersecurity Awareness Training web app for Lagos State University (LASU) students. PGD Computer Science project.
+
+PURPOSE: Interactive, self-paced learning. Students give consent, take a pre-assessment, complete modules (lessons, quiz, scenario simulation), take a post-assessment, and finish with a System Usability Scale (SUS) survey. The data supports a pre/post and usability evaluation.
+
+STACK: Next.js (App Router) + TypeScript, Tailwind CSS, shadcn/ui, React Hook Form + Zod, Zustand, Framer Motion, lucide-react, Vitest, Playwright.
+A NestJS + SQL Server backend will be built separately later. For now the frontend must work fully WITHOUT it.
+
+ARCHITECTURE RULES:
+- All data access goes through service files in src/services/ (contentService, progressService, assessmentService, authService, surveyService, adminService). Components never touch localStorage or fetch directly.
+- Each service is defined by an interface with a local/mock implementation now, and a clear place to swap in real API calls later (controlled by NEXT_PUBLIC_USE_MOCK).
+- Guest mode: progress is stored in localStorage. Guest progress must be mergeable into an account on registration/login.
+- Content (modules, lessons, questions, scenarios) lives as typed data in src/data/, never hardcoded in components.
+- Strict TypeScript, no `any`. Shared types in src/types/.
+
+DESIGN RULES:
+- Light LASU branding: deep blue primary, gold accent, defined as theme tokens (placeholder values; I will replace them with the official LASU colours). Logo placeholder at public/lasu-logo.png.
+- Clean, neutral layout so content stays readable. Mobile-first (design for 360px), low-data (few heavy images).
+- Accessibility: WCAG AA contrast, keyboard navigable, proper labels, visible focus states.
+
+CODE STYLE: Small reusable components, one per file, descriptive names, brief comments only where logic is non-obvious. Server components by default; "use client" only where needed.
+
+WORKFLOW: Do only the step I ask for. Do not build features from later steps. After each step, list the files created/changed and how to test it.

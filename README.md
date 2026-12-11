@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CyberSafe LASU
 
-## Getting Started
+Self-paced cybersecurity awareness training for Lagos State University students. A student gives consent, takes a pre-assessment, works through the modules, takes a post-assessment, and finishes with a System Usability Scale survey.
 
-First, run the development server:
+The app runs without the API. Accounts, progress, quiz scores, and survey answers are stored in the browser. Guest progress can be merged into an account when the student registers or logs in.
+
+## Setup
+
+Use Node.js 20 or newer.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copy `.env.example` to `.env.local` only if you need to change a setting:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `NEXT_PUBLIC_USE_MOCK` — leave unset to use the local services. Set it to `false` when the NestJS API is connected.
+- `NEXT_PUBLIC_SITE_URL` — public site URL used for metadata, `robots.txt`, and the sitemap. Defaults to `http://localhost:3000`.
 
-## Learn More
+The login page includes a demo administrator account. The email and password are in `demoAdminAccount` in `src/data/admin.ts`.
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run the Vitest unit tests |
+| `npm run test:e2e` | Run the Playwright end-to-end test |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Folder structure
 
-## Deploy on Vercel
+```text
+public/                 logo and other static files
+e2e/                    Playwright tests
+src/app/                routes (App Router), root layout, 404, and error boundaries
+src/components/         UI, grouped by area (layout, learning, auth, admin, …)
+src/data/               modules, lessons, questions, scenarios, and copy
+src/hooks/              client hooks for progress and the dashboard
+src/lib/                scoring, forms, and view models
+src/services/           data access. Each service has a local implementation and an API stub
+src/stores/             Zustand stores for the session and progress
+src/types/              shared TypeScript types
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Components read and write data only through `src/services/`. Content lives in `src/data/`, not in the components.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Colours are theme tokens in `src/app/globals.css`. `--lasu-blue` and `--lasu-gold` are placeholders for the official LASU colours. The logo file is `public/lasu-logo.png`.

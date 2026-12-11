@@ -1,0 +1,230 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { Paperclip } from "lucide-react";
+import {
+  outcomeLabel,
+  SENDER_FLAG_ID,
+  type EmailAttemptReview,
+  type EmailFlagOutcome,
+} from "@/lib/email-scenario";
+import type { EmailMessage } from "@/types/scenario";
+import { cn } from "@/lib/utils";
+
+type SimulatedEmailProps = {
+  message: EmailMessage;
+  selectedIds: readonly string[];
+  review: EmailAttemptReview | null;
+  onToggle: (flagId: string) => void;
+};
+
+export function SimulatedEmail({
+  message,
+  selectedIds,
+  review,
+  onToggle,
+}: SimulatedEmailProps) {
+  return (
+    <article
+      aria-label="Email"
+      className="overflow-hidden rounded-xl border border-border bg-card"
+    >
+      <header className="border-b border-border px-4 py-4">
+        <div className="flex gap-3">
+          <span
+            aria-hidden="true"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
+          >
+            {initials(message.fromName)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="font-semibold">{message.fromName}</p>
+              <p className="shrink-0 text-xs text-muted-foreground">{message.displayTime}</p>
+            </div>
+            <Hotspot
+              flagId={SENDER_FLAG_ID}
+              selectedIds={selectedIds}
+              review={review}
+              onToggle={onToggle}
+              className="mt-1 flex min-h-11 w-full items-center justify-between gap-2 px-2 py-1 font-mono text-sm break-all"
+            >
+              <span>
+                <span className="sr-only">Sender address. </span>
+                {message.fromAddress}
+              </span>
+            </Hotspot>
+          </div>
+        </div>
+        <h2 className="mt-4 text-lg font-semibold leading-7 tracking-tight">{message.subject}</h2>
+      </header>
+
+      <div className="px-4 py-4 text-base leading-7 whitespace-pre-wrap">
+        {message.segments.map((segment, index) => {
+          if (segment.type === "text") {
+            return <span key={index}>{segment.text}</span>;
+          }
+
+          if (segment.type === "wording") {
+            const wording = message.wordings.find((item) => item.id === segment.wordingId);
+            if (!wording) {
+              return null;
+            }
+
+            return (
+              <Hotspot
+                key={wording.id}
+                flagId={wording.id}
+                quiet
+                selectedIds={selectedIds}
+                review={review}
+                onToggle={onToggle}
+                className="mx-0.5 inline-flex items-baseline gap-1 px-1 py-0.5 align-baseline"
+              >
+                <span>
+                  <span className="sr-only">Wording. </span>
+                  {wording.text}
+                </span>
+              </Hotspot>
+            );
+          }
+
+          const link = message.links.find((item) => item.id === segment.linkId);
+          if (!link) {
+            return null;
+          }
+
+          return (
+            <Hotspot
+              key={link.id}
+              flagId={link.id}
+              selectedIds={selectedIds}
+              review={review}
+              onToggle={onToggle}
+              className="my-2 flex w-full flex-col items-start gap-0.5 px-1.5 py-1"
+            >
+              <span className="text-primary underline underline-offset-2">
+                <span className="sr-only">Link. </span>
+                {link.label}
+              </span>
+              <span className="font-mono text-xs break-all text-muted-foreground">{link.url}</span>
+            </Hotspot>
+          );
+        })}
+      </div>
+
+      {message.attachments.length > 0 ? (
+        <div className="border-t border-border px-4 py-4">
+          <h3 className="text-sm font-semibold">Attachments</h3>
+          <ul className="mt-2 flex list-none flex-col gap-2">
+            {message.attachments.map((attachment) => (
+              <li key={attachment.id}>
+                <Hotspot
+                  flagId={attachment.id}
+                  selectedIds={selectedIds}
+                  review={review}
+                  onToggle={onToggle}
+                  className="inline-flex min-h-11 max-w-full items-center gap-2 px-3 py-2"
+                >
+                  <Paperclip className="size-4 shrink-0" aria-hidden="true" />
+                  <span className="break-all">
+                    <span className="sr-only">Attachment. </span>
+                    {attachment.fileName}
+                  </span>
+                </Hotspot>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </article>
+  );
+}
+
+function Hotspot({
+  flagId,
+  quiet = false,
+  selectedIds,
+  review,
+  onToggle,
+  className,
+  children,
+}: {
+  flagId: string;
+  quiet?: boolean;
+  selectedIds: readonly string[];
+  review: EmailAttemptReview | null;
+  onToggle: (flagId: string) => void;
+  className?: string;
+  children: ReactNode;
+}) {
+  const outcome = review?.flags.find((flag) => flag.id === flagId)?.outcome ?? null;
+  const pressed = selectedIds.includes(flagId);
+  const status = outcome ? outcomeLabel(outcome) : null;
+
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      disabled={review !== null}
+      onClick={() => {
+        onToggle(flagId);
+      }}
+      className={cn(
+        "cursor-pointer rounded-md border text-left outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-100",
+        hotspotTone(pressed, outcome, quiet),
+        className,
+      )}
+    >
+      {children}
+      {status ? (
+        <span className={cn("shrink-0 text-xs font-semibold", statusTone(outcome))}>{status}</span>
+      ) : null}
+    </button>
+  );
+}
+
+function hotspotTone(
+  pressed: boolean,
+  outcome: EmailFlagOutcome | null,
+  quiet: boolean,
+): string {
+  if (outcome === "found") {
+    return "border-primary bg-primary/10";
+  }
+  if (outcome === "missed") {
+    return "border-destructive bg-destructive/10";
+  }
+  if (outcome === "false-alarm") {
+    return "border-accent bg-secondary";
+  }
+  if (pressed) {
+    return "border-primary bg-primary/10";
+  }
+  if (quiet) {
+    return "border-transparent underline decoration-dotted decoration-muted-foreground underline-offset-4 hover:bg-muted";
+  }
+
+  return "border-border bg-background hover:border-primary/40";
+}
+
+function statusTone(outcome: EmailFlagOutcome | null): string {
+  if (outcome === "missed") {
+    return "text-destructive";
+  }
+  if (outcome === "found") {
+    return "text-primary";
+  }
+
+  return "text-foreground";
+}
+
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0] ?? "")
+    .join("")
+    .toUpperCase();
+}
