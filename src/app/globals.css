@@ -4,17 +4,144 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+  Light-mode elevation. Shadows are tinted with LASU blue so cards
+  sit on the page without a hard grey drop.
+*/
+@theme {
+  --shadow-2xs: 0 1px rgb(11 58 110 / 0.04);
+  --shadow-xs: 0 1px 2px 0 rgb(11 58 110 / 0.06);
+  --shadow-sm:
+    0 1px 2px 0 rgb(11 58 110 / 0.05), 0 2px 4px -1px rgb(26 28 31 / 0.06);
+  --shadow-md:
+    0 4px 8px -2px rgb(11 58 110 / 0.08), 0 2px 4px -2px rgb(26 28 31 / 0.05);
+  --shadow-lg:
+    0 12px 24px -8px rgb(11 58 110 / 0.12), 0 4px 8px -4px rgb(26 28 31 / 0.06);
+  --shadow-xl:
+    0 20px 32px -12px rgb(11 58 110 / 0.16), 0 8px 16px -8px rgb(26 28 31 / 0.06);
+  --shadow-2xl: 0 28px 56px -16px rgb(11 58 110 / 0.22);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-raised: var(--surface-raised);
   --color-lasu-blue: var(--lasu-blue);
   --color-lasu-blue-deep: var(--lasu-blue-deep);
   --color-lasu-gold: var(--lasu-gold);
   --color-lasu-gold-deep: var(--lasu-gold-deep);
-  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
+  --color-lasu-blue-50: var(--lasu-blue-50);
+  --color-lasu-blue-100: var(--lasu-blue-100);
+  --color-lasu-blue-200: var(--lasu-blue-200);
+  --color-lasu-blue-300: var(--lasu-blue-300);
+  --color-lasu-blue-400: var(--lasu-blue-400);
+  --color-lasu-blue-500: var(--lasu-blue-500);
+  --color-lasu-blue-600: var(--lasu-blue-600);
+  --color-lasu-blue-700: var(--lasu-blue-700);
+  --color-lasu-blue-800: var(--lasu-blue-800);
+  --color-lasu-blue-900: var(--lasu-blue-900);
+  --color-lasu-blue-950: var(--lasu-blue-950);
+  --color-lasu-gold-50: var(--lasu-gold-50);
+  --color-lasu-gold-100: var(--lasu-gold-100);
+  --color-lasu-gold-200: var(--lasu-gold-200);
+  --color-lasu-gold-300: var(--lasu-gold-300);
+  --color-lasu-gold-400: var(--lasu-gold-400);
+  --color-lasu-gold-500: var(--lasu-gold-500);
+  --color-lasu-gold-600: var(--lasu-gold-600);
+  --color-lasu-gold-700: var(--lasu-gold-700);
+  --color-lasu-gold-800: var(--lasu-gold-800);
+  --color-lasu-gold-900: var(--lasu-gold-900);
+  --color-lasu-gold-950: var(--lasu-gold-950);
+  --color-neutral-50: var(--neutral-50);
+  --color-neutral-100: var(--neutral-100);
+  --color-neutral-200: var(--neutral-200);
+  --color-neutral-300: var(--neutral-300);
+  --color-neutral-400: var(--neutral-400);
+  --color-neutral-500: var(--neutral-500);
+  --color-neutral-600: var(--neutral-600);
+  --color-neutral-700: var(--neutral-700);
+  --color-neutral-800: var(--neutral-800);
+  --color-neutral-900: var(--neutral-900);
+  --color-neutral-950: var(--neutral-950);
+  --color-success-50: var(--success-50);
+  --color-success-100: var(--success-100);
+  --color-success-200: var(--success-200);
+  --color-success-300: var(--success-300);
+  --color-success-400: var(--success-400);
+  --color-success-500: var(--success-500);
+  --color-success-600: var(--success-600);
+  --color-success-700: var(--success-700);
+  --color-success-800: var(--success-800);
+  --color-success-900: var(--success-900);
+  --color-success-950: var(--success-950);
+  --color-warning-50: var(--warning-50);
+  --color-warning-100: var(--warning-100);
+  --color-warning-200: var(--warning-200);
+  --color-warning-300: var(--warning-300);
+  --color-warning-400: var(--warning-400);
+  --color-warning-500: var(--warning-500);
+  --color-warning-600: var(--warning-600);
+  --color-warning-700: var(--warning-700);
+  --color-warning-800: var(--warning-800);
+  --color-warning-900: var(--warning-900);
+  --color-warning-950: var(--warning-950);
+  --color-danger-50: var(--danger-50);
+  --color-danger-100: var(--danger-100);
+  --color-danger-200: var(--danger-200);
+  --color-danger-300: var(--danger-300);
+  --color-danger-400: var(--danger-400);
+  --color-danger-500: var(--danger-500);
+  --color-danger-600: var(--danger-600);
+  --color-danger-700: var(--danger-700);
+  --color-danger-800: var(--danger-800);
+  --color-danger-900: var(--danger-900);
+  --color-danger-950: var(--danger-950);
+  --color-info-50: var(--info-50);
+  --color-info-100: var(--info-100);
+  --color-info-200: var(--info-200);
+  --color-info-300: var(--info-300);
+  --color-info-400: var(--info-400);
+  --color-info-500: var(--info-500);
+  --color-info-600: var(--info-600);
+  --color-info-700: var(--info-700);
+  --color-info-800: var(--info-800);
+  --color-info-900: var(--info-900);
+  --color-info-950: var(--info-950);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: ui-serif, Georgia, serif;
   --font-mono: ui-monospace, Consolas, monospace;
-  --font-heading: var(--font-source-serif), ui-serif, Georgia, serif;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.125rem;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.375rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.625rem;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.75rem;
+  --text-heading-sm: 1.25rem;
+  --text-heading-sm--line-height: 1.75rem;
+  --text-heading: 1.5rem;
+  --text-heading--line-height: 2rem;
+  --text-heading-lg: 1.875rem;
+  --text-heading-lg--line-height: 2.25rem;
+  --text-display-sm: 2.25rem;
+  --text-display-sm--line-height: 2.5rem;
+  --text-display: 3rem;
+  --text-display--line-height: 1.15;
+  --text-display-lg: 3.75rem;
+  --text-display-lg--line-height: 1.08;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -30,6 +157,7 @@
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
+  --color-border-strong: var(--border-strong);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
@@ -44,6 +172,7 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --radius-xs: calc(var(--radius) * 0.4);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -54,18 +183,114 @@
 }
 
 /*
-  Placeholder LASU colours. Replace --lasu-blue and --lasu-gold
-  with the official values; the rest of the theme follows them.
-  Surfaces stay light and text stays dark.
+  Placeholder LASU colours. Replace the 800 blue and 500 gold steps
+  with the official values; --lasu-blue, --lasu-blue-deep, --lasu-gold,
+  and --lasu-gold-deep stay raw hex because the certificate reads them.
+  Blue 800 and gold 500 are those brand anchors. Gold 700 is the deep gold.
 */
 :root {
+  --lasu-blue-50: #eff8ff;
+  --lasu-blue-100: #e0eeff;
+  --lasu-blue-200: #cbe0fb;
+  --lasu-blue-300: #abc7eb;
+  --lasu-blue-400: #84a7d4;
+  --lasu-blue-500: #5f89bd;
+  --lasu-blue-600: #3d6aa3;
+  --lasu-blue-700: #27538a;
+  --lasu-blue-800: #0b3a6e;
+  --lasu-blue-900: #072848;
+  --lasu-blue-950: #001030;
   --lasu-blue: #0b3a6e;
   --lasu-blue-deep: #072848;
+
+  --lasu-gold-50: #fff8e6;
+  --lasu-gold-100: #fbedd1;
+  --lasu-gold-200: #f0dcb1;
+  --lasu-gold-300: #e2c78e;
+  --lasu-gold-400: #d3b36e;
+  --lasu-gold-500: #c4a35a;
+  --lasu-gold-600: #a18137;
+  --lasu-gold-700: #8a6a2f;
+  --lasu-gold-800: #634800;
+  --lasu-gold-900: #442f00;
+  --lasu-gold-950: #261800;
   --lasu-gold: #c4a35a;
   --lasu-gold-deep: #8a6a2f;
 
+  --neutral-50: #f6f7f9;
+  --neutral-100: #eef1f5;
+  --neutral-200: #e8edf2;
+  --neutral-300: #d5dbe3;
+  --neutral-400: #b7c0ca;
+  --neutral-500: #8d99a6;
+  --neutral-600: #62707e;
+  --neutral-700: #3e4c5c;
+  --neutral-800: #2c3846;
+  --neutral-900: #1a1c1f;
+  --neutral-950: #101317;
+
+  --success-50: #ebfcf1;
+  --success-100: #daf5e3;
+  --success-200: #c3e9d1;
+  --success-300: #a0d2b3;
+  --success-400: #76b590;
+  --success-500: #4e986e;
+  --success-600: #287a50;
+  --success-700: #146c43;
+  --success-800: #00512c;
+  --success-900: #00391c;
+  --success-950: #00230d;
+  --success: #146c43;
+  --success-foreground: #ffffff;
+
+  --warning-50: #fff2e8;
+  --warning-100: #ffe5d5;
+  --warning-200: #ffd2bc;
+  --warning-300: #f1b498;
+  --warning-400: #da906d;
+  --warning-500: #c06d44;
+  --warning-600: #a14e20;
+  --warning-700: #92400e;
+  --warning-800: #722700;
+  --warning-900: #531700;
+  --warning-950: #360800;
+  --warning: #92400e;
+  --warning-foreground: #ffffff;
+
+  --danger-50: #ffedef;
+  --danger-100: #ffdde1;
+  --danger-200: #ffc7cd;
+  --danger-300: #ffa6af;
+  --danger-400: #ef7d8a;
+  --danger-500: #d55468;
+  --danger-600: #b62e4b;
+  --danger-700: #9f1239;
+  --danger-800: #830027;
+  --danger-900: #600018;
+  --danger-950: #40000a;
+  --danger: #9f1239;
+  --danger-foreground: #ffffff;
+
+  --info-50: #eaf9ff;
+  --info-100: #d9f1ff;
+  --info-200: #c1e3fd;
+  --info-300: #9fcaeb;
+  --info-400: #75acd3;
+  --info-500: #4d8dba;
+  --info-600: #286f9d;
+  --info-700: #075985;
+  --info-800: #004770;
+  --info-900: #003152;
+  --info-950: #001d35;
+  --info: #075985;
+  --info-foreground: #ffffff;
+
   --background: #f6f7f9;
   --foreground: #1a1c1f;
+  --surface: #ffffff;
+  --surface-muted: #f6f7f9;
+  --surface-sunken: #e8edf2;
+  --surface-raised: #ffffff;
   --card: #ffffff;
   --card-foreground: #1a1c1f;
   --popover: #ffffff;
@@ -80,6 +305,7 @@
   --accent-foreground: #1c1508;
   --destructive: #9f1239;
   --border: #d5dbe3;
+  --border-strong: #7d8995;
   --input: #d5dbe3;
   --ring: var(--lasu-blue);
   --chart-1: var(--lasu-blue);
@@ -87,7 +313,7 @@
   --chart-3: #2f6f9f;
   --chart-4: var(--lasu-gold-deep);
   --chart-5: #3e4c5c;
-  --radius: 0.5rem;
+  --radius: 0.75rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #1a1c1f;
   --sidebar-primary: var(--lasu-blue);
@@ -106,6 +332,11 @@
     @apply font-sans;
     color-scheme: light;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
   body {
     @apply bg-background text-foreground;
   }
@@ -113,6 +344,6 @@
   h2,
   h3,
   h4 {
-    @apply font-heading;
+    @apply font-heading tracking-tight;
   }
 }

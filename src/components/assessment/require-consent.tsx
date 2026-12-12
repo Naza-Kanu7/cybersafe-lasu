@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Container } from "@/components/layout/container";
+import { Skeleton } from "@/components/layout/skeleton";
 import { preAssessmentIntro } from "@/data/consent";
 import { consentPath } from "@/lib/learning-paths";
 import { assessmentService } from "@/services";
@@ -45,10 +46,12 @@ export function RequireConsent({ children }: { children: ReactNode }) {
   if (!allowed) {
     return (
       <main className="py-8 sm:py-12">
-        <Container>
-          <p role="status" className="text-base text-muted-foreground">
-            {preAssessmentIntro.checkingLabel}
-          </p>
+        <Container className="max-w-3xl">
+          <div role="status" className="flex flex-col gap-3">
+            <p className="text-sm text-muted-foreground">{preAssessmentIntro.checkingLabel}</p>
+            <Skeleton className="h-10 w-2/3" />
+            <Skeleton className="h-48 w-full" />
+          </div>
         </Container>
       </main>
     );

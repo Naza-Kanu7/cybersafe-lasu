@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { Check, CheckCheck, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { scenarioPath } from "@/lib/learning-paths";
 import { cn } from "@/lib/utils";
@@ -156,11 +157,13 @@ export function ChatSimulation({ scenario, moduleTitle }: ChatSimulationProps) {
         channel={scenario.channel}
         bubbles={bubbles}
         focusLineId={focusLineId}
+        typing={phase === "feedback" && Boolean(latestChoice?.nextStepId)}
+        footer={
+          phase === "choose" ? (
+            <ReplyChoices choices={current.choices} onChoose={choose} />
+          ) : null
+        }
       />
-
-      {phase === "choose" ? (
-        <ReplyChoices choices={current.choices} onChoose={choose} />
-      ) : null}
 
       {phase === "feedback" && latestReply ? (
         <ReplyFeedback
@@ -227,32 +230,64 @@ function ChatThread({
   channel,
   bubbles,
   focusLineId,
+  typing,
+  footer,
 }: {
   contactName: string;
   channel: string;
   bubbles: readonly ChatBubbleModel[];
   focusLineId?: string;
+  typing: boolean;
+  footer?: ReactNode;
 }) {
   const headingId = useId();
 
   return (
-    <section aria-labelledby={headingId} className="rounded-xl border border-border bg-muted/50 p-3 sm:p-4">
-      <div className="flex items-baseline justify-between gap-3 border-b border-border px-1 pb-3">
-        <h2 id={headingId} className="text-base font-semibold">
-          {contactName}
-        </h2>
-        <p className="text-sm text-muted-foreground">{channel}</p>
+    <section
+      aria-labelledby={headingId}
+      className="overflow-hidden rounded-2xl border border-border bg-card shadow-lg"
+    >
+      <div className="flex items-center gap-3 bg-primary px-3 py-3 text-primary-foreground">
+        <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-card text-sm font-semibold text-primary">
+          <span aria-hidden="true">{initials(contactName)}</span>
+          <span
+            aria-hidden="true"
+            className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-primary bg-success-500"
+          />
+        </span>
+        <div className="min-w-0">
+          <h2 id={headingId} className="truncate text-base font-semibold">
+            {contactName}
+          </h2>
+          <p className="text-xs text-primary-foreground/80">
+            {typing ? "typing…" : "online"}
+            <span aria-hidden="true"> · </span>
+            <span className="sr-only"> on </span>
+            {channel}
+          </p>
+        </div>
       </div>
-      <div role="log" aria-labelledby={headingId} className="mt-3 flex flex-col gap-3">
-        {bubbles.map((bubble) => (
+      <div
+        role="log"
+        aria-labelledby={headingId}
+        className="flex max-h-[32rem] flex-col gap-2 overflow-y-auto bg-surface-sunken px-3 py-4 [background-image:radial-gradient(circle,color-mix(in_srgb,var(--lasu-blue)_18%,transparent)_1px,transparent_1px)] [background-size:16px_16px]"
+      >
+        <p className="mx-auto w-fit rounded-lg bg-card/90 px-3 py-1 text-xs font-medium text-muted-foreground shadow-xs">
+          Today
+        </p>
+        {bubbles.map((bubble, index) => (
           <ChatBubble
             key={bubble.id}
             contactName={contactName}
             bubble={bubble}
+            time={messageClock(index)}
+            tail={bubbles[index - 1]?.speaker !== bubble.speaker}
             focus={bubble.id === focusLineId}
           />
         ))}
+        {typing ? <TypingIndicator name={contactName} /> : null}
       </div>
+      {footer ? <div className="border-t border-border bg-card px-3 py-3">{footer}</div> : null}
     </section>
   );
 }
@@ -260,13 +295,18 @@ function ChatThread({
 function ChatBubble({
   contactName,
   bubble,
+  time,
+  tail,
   focus,
 }: {
   contactName: string;
   bubble: ChatBubbleModel;
+  time: string;
+  tail: boolean;
   focus: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion() === true;
   const mine = bubble.speaker === "learner";
   const label = mine ? "You" : contactName;
 
@@ -278,21 +318,70 @@ function ChatBubble({
   }, [focus]);
 
   return (
-    <div className={cn("flex", mine ? "justify-end" : "justify-start")}>
+    <motion.div
+      className={cn("flex", mine ? "justify-end" : "justify-start")}
+      initial={reduce ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reduce ? 0 : 0.2 }}
+    >
       <div
         ref={ref}
         tabIndex={-1}
         className={cn(
-          "max-w-[85%] rounded-2xl px-3 py-2 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          "relative max-w-[85%] rounded-2xl px-3 py-2 shadow-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
           mine
             ? "rounded-br-md bg-primary text-primary-foreground"
-            : "rounded-bl-md border border-border border-l-4 border-l-lasu-gold bg-card text-card-foreground",
+            : "rounded-bl-md bg-card text-card-foreground",
         )}
       >
-        <p className={cn("text-xs font-semibold", mine ? "text-primary-foreground" : "text-muted-foreground")}>
+        {tail ? (
+          <span
+            aria-hidden="true"
+            className={cn(
+              "absolute bottom-1.5 size-2.5 rotate-45",
+              mine ? "-right-1 bg-primary" : "-left-1 bg-card",
+            )}
+          />
+        ) : null}
+        <p className={cn("text-xs font-semibold", mine ? "text-primary-foreground/80" : "text-primary")}>
           {label}
         </p>
-        <p className="mt-1 text-base leading-6 break-words">{bubble.text}</p>
+        <p className="mt-0.5 text-base leading-6 break-words">{bubble.text}</p>
+        <p
+          className={cn(
+            "mt-1 flex items-center justify-end gap-1 text-[11px] leading-4 tabular-nums",
+            mine ? "text-primary-foreground/80" : "text-muted-foreground",
+          )}
+        >
+          <span>{time}</span>
+          {mine ? <CheckCheck aria-hidden="true" className="size-3.5 text-lasu-gold-200" /> : null}
+        </p>
+      </div>
+    </motion.div>
+  );
+}
+
+function TypingIndicator({ name }: { name: string }) {
+  const reduce = useReducedMotion() === true;
+
+  return (
+    <div className="flex justify-start" role="status">
+      <div className="rounded-2xl rounded-bl-md bg-card px-3 py-3 shadow-sm">
+        <span className="sr-only">{name} is typing</span>
+        <span aria-hidden="true" className="flex items-center gap-1">
+          {[0, 1, 2].map((dot) => (
+            <motion.span
+              key={dot}
+              className="size-1.5 rounded-full bg-muted-foreground"
+              animate={reduce ? undefined : { y: [0, -3, 0] }}
+              transition={
+                reduce
+                  ? undefined
+                  : { duration: 0.8, repeat: Infinity, delay: dot * 0.15, ease: "easeInOut" }
+              }
+            />
+          ))}
+        </span>
       </div>
     </div>
   );
@@ -308,13 +397,13 @@ function ReplyChoices({
   return (
     <fieldset className="m-0 min-w-0 border-0 p-0">
       <legend className="text-base font-semibold">Choose a reply</legend>
-      <div className="mt-3 flex flex-col gap-3">
+      <div className="mt-3 flex flex-col gap-2">
         {choices.map((choice) => (
           <Button
             key={choice.id}
             type="button"
-            variant="outline"
-            className="h-auto min-h-11 w-full justify-start px-4 py-3 text-left whitespace-normal"
+            variant="secondary"
+            className="h-auto min-h-11 w-full justify-start rounded-2xl px-4 py-3 text-left whitespace-normal"
             onClick={() => {
               onChoose(choice.id);
             }}
@@ -340,6 +429,7 @@ function ReplyFeedback({
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const headingId = useId();
+  const reduce = useReducedMotion() === true;
 
   useEffect(() => {
     headingRef.current?.focus();
@@ -348,30 +438,46 @@ function ReplyFeedback({
   return (
     <motion.section
       aria-labelledby={headingId}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.18 }}
+      initial={reduce ? false : { opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reduce ? 0 : 0.28, ease: "easeOut" }}
       className="flex flex-col gap-4"
     >
       <div
         className={cn(
-          "rounded-xl border p-4",
-          safe ? "border-primary/30 bg-primary/5" : "border-destructive/30 bg-destructive/5",
+          "rounded-2xl border-2 p-5 shadow-sm",
+          safe ? "border-success-600 bg-success-50" : "border-danger-600 bg-danger-50",
         )}
       >
-        <h3
-          id={headingId}
-          ref={headingRef}
-          tabIndex={-1}
-          className={cn(
-            "text-2xl font-semibold tracking-tight",
-            focusableHeading,
-            safe ? "text-primary" : "text-destructive",
-          )}
-        >
-          {safe ? "Safer reply" : "Risky reply"}
-        </h3>
-        <p className="mt-2 text-base leading-7">{feedback}</p>
+        <div className="flex items-start gap-3">
+          <motion.span
+            aria-hidden="true"
+            initial={reduce ? false : { opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 18 }}
+            className={cn(
+              "flex size-10 shrink-0 items-center justify-center rounded-full",
+              safe ? "bg-success-700 text-success-foreground" : "bg-danger-700 text-danger-foreground",
+            )}
+          >
+            {safe ? <Check className="size-5" /> : <X className="size-5" />}
+          </motion.span>
+          <div className="min-w-0">
+            <h3
+              id={headingId}
+              ref={headingRef}
+              tabIndex={-1}
+              className={cn(
+                "text-2xl font-semibold tracking-tight",
+                focusableHeading,
+                safe ? "text-success-800" : "text-danger-800",
+              )}
+            >
+              {safe ? "Safer reply" : "Risky reply"}
+            </h3>
+            <p className="mt-2 text-base leading-7">{feedback}</p>
+          </div>
+        </div>
       </div>
       <Button type="button" variant="outline" className="min-h-11 px-4 sm:w-fit" onClick={onContinue}>
         {endsChat ? "See your result" : "Continue"}
@@ -460,4 +566,23 @@ function ReplyGroup({
       </ul>
     </div>
   );
+}
+
+function messageClock(index: number): string {
+  const total = 9 * 60 + 14 + index;
+  const hour24 = Math.floor(total / 60) % 24;
+  const minute = total % 60;
+  const hour12 = hour24 % 12 || 12;
+  const suffix = hour24 >= 12 ? "pm" : "am";
+  return `${hour12}:${minute.toString().padStart(2, "0")} ${suffix}`;
+}
+
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0] ?? "")
+    .join("")
+    .toUpperCase();
 }

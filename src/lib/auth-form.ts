@@ -3,10 +3,10 @@ import { authFieldErrors } from "@/data/auth";
 import {
   accountPasswordProblem,
   isFullName,
-  isLasuEmail,
+  isEmailAddress,
   isMatricNumber,
   normalizeFullName,
-  normalizeLasuEmail,
+  normalizeEmail,
   normalizeMatric,
 } from "@/lib/account-credentials";
 import type { LoginInput, RegisterInput } from "@/services/auth-service";
@@ -23,7 +23,7 @@ export const registerFormSchema = z
     if (!isFullName(value.name)) {
       ctx.addIssue({ code: "custom", message: authFieldErrors.name, path: ["name"] });
     }
-    if (!isLasuEmail(value.email)) {
+    if (!isEmailAddress(value.email)) {
       ctx.addIssue({ code: "custom", message: authFieldErrors.email, path: ["email"] });
     }
     if (!isMatricNumber(value.matricNumber)) {
@@ -51,7 +51,7 @@ export const loginFormSchema = z
     password: z.string(),
   })
   .superRefine((value, ctx) => {
-    if (!isLasuEmail(value.email)) {
+    if (!isEmailAddress(value.email)) {
       ctx.addIssue({ code: "custom", message: authFieldErrors.email, path: ["email"] });
     }
     if (value.password.length === 0) {
@@ -68,7 +68,7 @@ export type LoginFormValues = z.infer<typeof loginFormSchema>;
 export function toRegisterInput(values: RegisterFormValues): RegisterInput {
   if (
     !isFullName(values.name) ||
-    !isLasuEmail(values.email) ||
+    !isEmailAddress(values.email) ||
     !isMatricNumber(values.matricNumber) ||
     accountPasswordProblem(values.password, values.matricNumber) ||
     values.confirmPassword.length === 0 ||
@@ -79,19 +79,19 @@ export function toRegisterInput(values: RegisterFormValues): RegisterInput {
 
   return {
     name: normalizeFullName(values.name),
-    email: normalizeLasuEmail(values.email),
+    email: normalizeEmail(values.email),
     matricNumber: normalizeMatric(values.matricNumber),
     password: values.password,
   };
 }
 
 export function toLoginInput(values: LoginFormValues): LoginInput {
-  if (!isLasuEmail(values.email) || values.password.length === 0) {
+  if (!isEmailAddress(values.email) || values.password.length === 0) {
     throw new Error("Login form values failed validation.");
   }
 
   return {
-    email: normalizeLasuEmail(values.email),
+    email: normalizeEmail(values.email),
     password: values.password,
   };
 }

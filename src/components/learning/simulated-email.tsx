@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Paperclip } from "lucide-react";
+import { Inbox, Mail, Paperclip } from "lucide-react";
 import {
   outcomeLabel,
   SENDER_FLAG_ID,
@@ -25,15 +25,36 @@ export function SimulatedEmail({
   onToggle,
 }: SimulatedEmailProps) {
   return (
-    <article
-      aria-label="Email"
-      className="overflow-hidden rounded-xl border border-border bg-card"
-    >
+    <article aria-label="Email" className="overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
+      <div
+        aria-hidden="true"
+        className="flex items-center gap-3 border-b border-border bg-neutral-100 px-3 py-2.5"
+      >
+        <span className="flex gap-1.5">
+          <span className="size-2.5 rounded-full bg-danger-300" />
+          <span className="size-2.5 rounded-full bg-lasu-gold" />
+          <span className="size-2.5 rounded-full bg-success-400" />
+        </span>
+        <span className="flex min-w-0 flex-1 items-center gap-2 rounded-lg bg-card px-3 py-1.5 text-xs text-muted-foreground shadow-xs">
+          <Mail className="size-3.5 shrink-0" />
+          <span className="truncate">Inbox — Mail</span>
+        </span>
+      </div>
+
+      <div className="flex items-center gap-2 border-b border-border px-4 py-2.5 text-sm">
+        <Inbox className="size-4 text-primary" aria-hidden="true" />
+        <span className="font-medium">Inbox</span>
+        <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
+          1
+        </span>
+      </div>
+
       <header className="border-b border-border px-4 py-4">
-        <div className="flex gap-3">
+        <h2 className="font-heading text-xl leading-7 font-semibold tracking-tight">{message.subject}</h2>
+        <div className="mt-4 flex gap-3">
           <span
             aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
+            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground ring-2 ring-lasu-gold ring-offset-2 ring-offset-card"
           >
             {initials(message.fromName)}
           </span>
@@ -54,9 +75,9 @@ export function SimulatedEmail({
                 {message.fromAddress}
               </span>
             </Hotspot>
+            <p className="mt-1 px-2 text-xs text-muted-foreground">to me</p>
           </div>
         </div>
-        <h2 className="mt-4 text-lg font-semibold leading-7 tracking-tight">{message.subject}</h2>
       </header>
 
       <div className="px-4 py-4 text-base leading-7 whitespace-pre-wrap">
@@ -101,7 +122,7 @@ export function SimulatedEmail({
               selectedIds={selectedIds}
               review={review}
               onToggle={onToggle}
-              className="my-2 flex w-full flex-col items-start gap-0.5 px-1.5 py-1"
+              className="my-2 flex w-full flex-col items-start gap-0.5 px-3 py-2"
             >
               <span className="text-primary underline underline-offset-2">
                 <span className="sr-only">Link. </span>
@@ -171,7 +192,7 @@ function Hotspot({
         onToggle(flagId);
       }}
       className={cn(
-        "cursor-pointer rounded-md border text-left outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-100",
+        "cursor-pointer rounded-lg border text-left outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-100",
         hotspotTone(pressed, outcome, quiet),
         className,
       )}
@@ -184,28 +205,24 @@ function Hotspot({
   );
 }
 
-function hotspotTone(
-  pressed: boolean,
-  outcome: EmailFlagOutcome | null,
-  quiet: boolean,
-): string {
+function hotspotTone(pressed: boolean, outcome: EmailFlagOutcome | null, quiet: boolean): string {
   if (outcome === "found") {
-    return "border-primary bg-primary/10";
+    return "border-solid border-primary bg-primary/10";
   }
   if (outcome === "missed") {
-    return "border-destructive bg-destructive/10";
+    return "border-solid border-destructive bg-destructive/10";
   }
   if (outcome === "false-alarm") {
-    return "border-accent bg-secondary";
+    return "border-solid border-accent bg-secondary";
   }
   if (pressed) {
-    return "border-primary bg-primary/10";
+    return "border-solid border-primary bg-lasu-blue-50 ring-2 ring-primary";
   }
   if (quiet) {
-    return "border-transparent underline decoration-dotted decoration-muted-foreground underline-offset-4 hover:bg-muted";
+    return "border-transparent bg-lasu-gold-100 underline decoration-lasu-gold-800 decoration-dotted decoration-2 underline-offset-4 hover:bg-lasu-gold-200";
   }
 
-  return "border-border bg-background hover:border-primary/40";
+  return "border-dashed border-lasu-gold-700 bg-lasu-gold-50 hover:bg-lasu-gold-100";
 }
 
 function statusTone(outcome: EmailFlagOutcome | null): string {

@@ -1,22 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
-import { Footer } from "@/components/layout/footer";
+import { Outfit, Plus_Jakarta_Sans } from "next/font/google";
 import { MotionPreferences } from "@/components/layout/motion-preferences";
-import { Navbar } from "@/components/layout/navbar";
-import { OfflineBanner } from "@/components/layout/offline-banner";
 import { ServiceWorkerRegister } from "@/components/layout/service-worker-register";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
 
-const sourceSans = Source_Sans_3({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-source-sans",
+  variable: "--font-plus-jakarta",
   display: "swap",
 });
 
-const sourceSerif = Source_Serif_4({
+const outfit = Outfit({
   subsets: ["latin"],
-  variable: "--font-source-serif",
+  variable: "--font-outfit",
   display: "swap",
 });
 
@@ -77,25 +74,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${sourceSans.variable} ${sourceSerif.variable} h-full antialiased`}
+      className={`${plusJakarta.variable} ${outfit.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:outline-2 focus:outline-offset-2 focus:outline-ring"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-md focus:outline-2 focus:outline-offset-2 focus:outline-ring"
         >
           Skip to content
         </a>
-        <MotionPreferences>
-          <div className="sticky top-0 z-40">
-            <OfflineBanner />
-            <Navbar />
-          </div>
-          <div id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
-            {children}
-          </div>
-          <Footer />
-        </MotionPreferences>
+        <MotionPreferences>{children}</MotionPreferences>
         <ServiceWorkerRegister />
       </body>
     </html>

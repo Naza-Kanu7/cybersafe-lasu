@@ -56,11 +56,14 @@ export function LessonBody({ content, headingLevel = "h2" }: LessonBodyProps) {
   const HeadingTag = headingLevel === "h3" ? "h3" : "h2";
 
   return (
-    <div className="max-w-2xl space-y-4 text-base leading-7 break-words">
+    <div className="max-w-[65ch] space-y-5 text-lg leading-8 break-words text-foreground">
       {blocks.map((block, index) => {
         if (block.type === "heading") {
           return (
-            <HeadingTag key={index} className="pt-2 text-xl font-semibold tracking-tight">
+            <HeadingTag
+              key={index}
+              className="scroll-mt-32 pt-3 font-heading text-2xl font-semibold tracking-tight text-balance text-foreground"
+            >
               {block.text}
             </HeadingTag>
           );
@@ -73,18 +76,24 @@ export function LessonBody({ content, headingLevel = "h2" }: LessonBodyProps) {
               key={index}
               className={
                 block.ordered
-                  ? "list-decimal space-y-2 pl-5"
-                  : "list-disc space-y-2 pl-5"
+                  ? "list-decimal space-y-3 pl-6 marker:font-semibold marker:text-primary"
+                  : "list-disc space-y-3 pl-6 marker:text-primary"
               }
             >
               {block.items.map((item, itemIndex) => (
-                <li key={itemIndex}>{item}</li>
+                <li key={itemIndex} className="pl-1">
+                  {item}
+                </li>
               ))}
             </ListTag>
           );
         }
 
-        return <p key={index}>{block.text}</p>;
+        return (
+          <p key={index} className="text-pretty">
+            {block.text}
+          </p>
+        );
       })}
     </div>
   );

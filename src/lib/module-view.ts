@@ -8,6 +8,8 @@ export type ModuleCardData = {
   label: string;
   icon: ModuleIcon;
   lessonCount: number;
+  /** Sum of the lesson reading times. Quiz and scenario time is not included. */
+  estimatedMinutes: number;
 };
 
 export type LessonLinkData = {
@@ -32,6 +34,9 @@ export type LessonReaderData = {
   lessonId: string;
   title: string;
   order: number;
+  /** 1-based place in the module lesson list. */
+  position: number;
+  lessonCount: number;
   estimatedMinutes: number;
   content: string;
   previous: LessonNavTarget | null;
@@ -51,6 +56,7 @@ export function toModuleCard(module: Module): ModuleCardData {
     label: module.label,
     icon: module.icon,
     lessonCount: module.lessons.length,
+    estimatedMinutes: module.lessons.reduce((sum, lesson) => sum + lesson.estimatedMinutes, 0),
   };
 }
 
@@ -83,6 +89,8 @@ export function toLessonReader(module: Module, lessonId: string): LessonReaderDa
     lessonId: lesson.id,
     title: lesson.title,
     order: lesson.order,
+    position: index + 1,
+    lessonCount: lessons.length,
     estimatedMinutes: lesson.estimatedMinutes,
     content: lesson.content,
     previous: previous ? { id: previous.id, title: previous.title } : null,

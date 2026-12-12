@@ -45,7 +45,7 @@ export interface AuthService {
   /** Replaces the signed-in student's password. The session stays open. */
   changePassword(input: ChangePasswordInput): Promise<void>;
   /**
-   * Mock password reset. Validates the LASU email and resolves.
+   * Mock password reset. Validates the email and resolves.
    * It does not reveal whether an account exists, send email, or change a password.
    */
   requestPasswordReset(input: ForgotPasswordInput): Promise<void>;

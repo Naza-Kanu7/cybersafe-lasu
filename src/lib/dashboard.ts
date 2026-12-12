@@ -33,6 +33,8 @@ export type DashboardModuleCard = {
   kind: ModuleKind;
   label: string;
   icon: ModuleIcon;
+  lessonCount: number;
+  estimatedMinutes: number;
   status: DashboardModuleStatus;
   statusLabel: string;
   completedSteps: number;
@@ -194,6 +196,8 @@ function toCard(courseModule: ModuleOverviewData, overall: OverallProgress | nul
     kind: courseModule.kind,
     label: courseModule.label,
     icon: courseModule.icon,
+    lessonCount: courseModule.lessonCount,
+    estimatedMinutes: courseModule.estimatedMinutes,
     status: cardStatus,
     statusLabel:
       cardStatus === "complete"

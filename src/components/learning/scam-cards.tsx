@@ -2,8 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Mic, UserRound } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Check, Mic, UserRound, X } from "lucide-react";
+import { DecisionCardStack } from "@/components/learning/decision-card-stack";
 import { ProgressBar } from "@/components/learning/progress-bar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { scenarioPath } from "@/lib/learning-paths";
@@ -143,17 +144,21 @@ function ScamStep({
         valueText={`${index + 1} of ${total}`}
       />
 
-      <section aria-labelledby={headingId} className="flex flex-col gap-3">
-        <h2
-          id={headingId}
-          ref={headingRef}
-          tabIndex={-1}
-          className={cn("text-xl font-semibold tracking-tight", focusableHeading)}
-        >
-          {card.title}
-        </h2>
+      <DecisionCardStack
+        eyebrow={cardEyebrow(card.kind)}
+        headingId={headingId}
+        headingRef={headingRef}
+        title={card.title}
+        index={index}
+        total={total}
+        legend="Is this real or a scam?"
+        choice={choice}
+        left={{ value: "scam", label: "Scam" }}
+        right={{ value: "real", label: "Real" }}
+        onChoose={onChoose}
+      >
         <ScamArtifact card={card} />
-      </section>
+      </DecisionCardStack>
 
       {choice ? (
         <ChoiceFeedback
@@ -164,33 +169,7 @@ function ScamStep({
           isLast={index === total - 1}
           onNext={onNext}
         />
-      ) : (
-        <fieldset className="m-0 min-w-0 border-0 p-0">
-          <legend className="text-base font-semibold">Is this real or a scam?</legend>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11 px-4"
-              onClick={() => {
-                onChoose("real");
-              }}
-            >
-              Real
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11 px-4"
-              onClick={() => {
-                onChoose("scam");
-              }}
-            >
-              Scam
-            </Button>
-          </div>
-        </fieldset>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -209,11 +188,9 @@ function ScamArtifact({ card }: { card: ScamCard }) {
 
 function MessageCard({ body }: { body: string }) {
   return (
-    <div className="rounded-xl border border-border bg-muted/50 p-3 sm:p-4">
-      <p className="px-1 text-sm font-semibold text-muted-foreground">Message</p>
-      <div className="mt-3 rounded-2xl rounded-bl-md border border-border border-l-4 border-l-lasu-gold bg-card px-3 py-2">
-        <p className="text-base leading-6 break-words whitespace-pre-wrap">{body}</p>
-      </div>
+    <div className="rounded-2xl rounded-bl-md bg-neutral-100 px-3 py-3 shadow-sm">
+      <p className="text-base leading-6 break-words whitespace-pre-wrap">{body}</p>
+      <p className="mt-2 text-right text-[11px] leading-4 text-muted-foreground tabular-nums">Now</p>
     </div>
   );
 }
@@ -222,15 +199,18 @@ function ProfileCard({ body }: { body: string }) {
   const rows = profileRows(body);
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="rounded-xl bg-neutral-50 p-4">
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
+          className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-lasu-gold ring-offset-2 ring-offset-neutral-50"
         >
-          <UserRound className="size-6" />
+          <UserRound className="size-7" />
         </span>
-        <p className="text-sm font-semibold text-muted-foreground">Profile</p>
+        <div>
+          <p className="text-sm font-semibold">Profile</p>
+          <p className="text-xs text-muted-foreground">Public details</p>
+        </div>
       </div>
       <dl className="mt-4 flex flex-col gap-3">
         {rows.map((row, index) => (
@@ -252,29 +232,36 @@ function ProfileCard({ body }: { body: string }) {
 
 function VoiceNote({ body }: { body: string }) {
   const { lead, rest } = splitLead(body);
+  const reduce = useReducedMotion() === true;
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="rounded-2xl rounded-bl-md bg-neutral-100 px-3 py-3 shadow-sm">
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
         >
           <Mic className="size-5" />
         </span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">Voice note</p>
           {lead ? <p className="text-sm leading-6 break-words text-muted-foreground">{lead}</p> : null}
+          <div aria-hidden="true" className="mt-2 flex h-8 items-end gap-0.5">
+            {voiceBars.map((height, index) => (
+              <motion.span
+                key={index}
+                className="w-1 origin-bottom rounded-full bg-primary/80"
+                style={{ height: `${height}%` }}
+                animate={reduce ? undefined : { scaleY: [1, 0.45, 1] }}
+                transition={
+                  reduce
+                    ? undefined
+                    : { duration: 1.1, repeat: Infinity, delay: (index % 5) * 0.08, ease: "easeInOut" }
+                }
+              />
+            ))}
+          </div>
         </div>
-      </div>
-      <div aria-hidden="true" className="mt-4 flex h-8 items-end gap-0.5">
-        {voiceBars.map((height, index) => (
-          <span
-            key={index}
-            className="w-1 rounded-full bg-primary/70"
-            style={{ height: `${height}%` }}
-          />
-        ))}
       </div>
       <p className="mt-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         Transcript
@@ -300,6 +287,7 @@ function ChoiceFeedback({
   onNext: () => void;
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const reduce = useReducedMotion() === true;
 
   useEffect(() => {
     headingRef.current?.focus();
@@ -308,32 +296,50 @@ function ChoiceFeedback({
   return (
     <motion.section
       aria-labelledby="scam-result-heading"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.18 }}
+      initial={reduce ? false : { opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reduce ? 0 : 0.28, ease: "easeOut" }}
       className="flex flex-col gap-4"
     >
       <div
         className={cn(
-          "rounded-xl border p-4",
-          correct ? "border-primary/30 bg-primary/5" : "border-destructive/30 bg-destructive/5",
+          "rounded-2xl border-2 p-5 shadow-sm",
+          correct ? "border-success-600 bg-success-50" : "border-danger-600 bg-danger-50",
         )}
       >
-        <h3
-          id="scam-result-heading"
-          ref={headingRef}
-          tabIndex={-1}
-          className={cn(
-            "text-2xl font-semibold tracking-tight",
-            focusableHeading,
-            correct ? "text-primary" : "text-destructive",
-          )}
-        >
-          {correct ? "Correct" : "Incorrect"}
-        </h3>
-        <p className="mt-2 text-base leading-7">{verdictSentence(verdict, choice)}</p>
-        <h4 className="mt-4 text-base font-semibold">The tells</h4>
-        <p className="mt-2 text-base leading-7">{feedback}</p>
+        <div className="flex items-start gap-3">
+          <motion.span
+            aria-hidden="true"
+            initial={reduce ? false : { opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 18 }}
+            className={cn(
+              "flex size-10 shrink-0 items-center justify-center rounded-full",
+              correct
+                ? "bg-success-700 text-success-foreground"
+                : "bg-danger-700 text-danger-foreground",
+            )}
+          >
+            {correct ? <Check className="size-5" /> : <X className="size-5" />}
+          </motion.span>
+          <div className="min-w-0">
+            <h3
+              id="scam-result-heading"
+              ref={headingRef}
+              tabIndex={-1}
+              className={cn(
+                "text-2xl font-semibold tracking-tight",
+                focusableHeading,
+                correct ? "text-success-800" : "text-danger-800",
+              )}
+            >
+              {correct ? "Correct" : "Incorrect"}
+            </h3>
+            <p className="mt-2 text-base leading-7">{verdictSentence(verdict, choice)}</p>
+            <h4 className="mt-4 text-base font-semibold">The tells</h4>
+            <p className="mt-2 text-base leading-7">{feedback}</p>
+          </div>
+        </div>
       </div>
       <Button type="button" variant="outline" className="min-h-11 px-4 sm:w-fit" onClick={onNext}>
         {isLast ? "See your result" : "Next card"}
@@ -410,6 +416,16 @@ function ScamSummary({
       </div>
     </section>
   );
+}
+
+function cardEyebrow(kind: ScamCard["kind"]): string {
+  if (kind === "profile") {
+    return "Profile";
+  }
+  if (kind === "voice-note") {
+    return "Voice note";
+  }
+  return "Message";
 }
 
 function profileRows(body: string): { term: string; detail: string }[] {

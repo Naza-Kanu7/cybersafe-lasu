@@ -2,10 +2,28 @@
 
 import { useId, type ReactNode } from "react";
 import type { UseFormRegisterReturn } from "react-hook-form";
-import { FieldError, controlClass } from "@/components/auth/auth-fields";
+import { FieldError } from "@/components/auth/auth-fields";
+import { cn } from "@/lib/utils";
+
+export const adminControlClass =
+  "h-11 w-full rounded-xl border border-input bg-card px-3.5 text-base text-foreground shadow-xs outline-none transition-[border-color,box-shadow] focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20 aria-invalid:border-destructive aria-invalid:ring-4 aria-invalid:ring-destructive/15";
 
 export const adminAreaClass =
-  "mt-2 w-full rounded-md border border-input bg-card px-3 py-2 text-base leading-6 text-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-destructive";
+  "w-full rounded-xl border border-input bg-card px-3.5 py-3 text-base leading-6 text-foreground shadow-xs outline-none transition-[border-color,box-shadow] focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20 aria-invalid:border-destructive aria-invalid:ring-4 aria-invalid:ring-destructive/15";
+
+export const adminFormClass =
+  "flex scroll-mt-36 flex-col gap-6 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6";
+
+const labelClass = "text-sm font-medium";
+
+export function AdminEditorHeading({ children }: { children: ReactNode }) {
+  return (
+    <div>
+      <h2 className="font-heading text-xl font-semibold tracking-tight">{children}</h2>
+      <div className="mt-3 h-1 w-10 rounded-full bg-lasu-gold" aria-hidden="true" />
+    </div>
+  );
+}
 
 export function AdminSelect({
   label,
@@ -26,7 +44,7 @@ export function AdminSelect({
 
   return (
     <div>
-      <label htmlFor={id} className="text-base font-medium">
+      <label htmlFor={id} className={labelClass}>
         {label}
       </label>
       {hint ? (
@@ -39,7 +57,7 @@ export function AdminSelect({
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={[hint ? hintId : "", error ? errorId : ""].filter(Boolean).join(" ") || undefined}
-        className={`mt-2 ${controlClass}`}
+        className={cn("mt-2", adminControlClass)}
       >
         {children}
       </select>
@@ -71,7 +89,7 @@ export function AdminTextInput({
 
   return (
     <div>
-      <label htmlFor={id} className="text-base font-medium">
+      <label htmlFor={id} className={labelClass}>
         {label}
       </label>
       {hint ? (
@@ -90,7 +108,7 @@ export function AdminTextInput({
         aria-required="true"
         aria-invalid={error ? true : undefined}
         aria-describedby={[hint ? hintId : "", error ? errorId : ""].filter(Boolean).join(" ") || undefined}
-        className={`mt-2 ${controlClass}${readOnly ? " bg-muted" : ""}`}
+        className={cn("mt-2", adminControlClass, readOnly && "bg-neutral-100 text-muted-foreground")}
       />
       <FieldError id={errorId} message={error} />
     </div>
@@ -120,7 +138,7 @@ export function AdminTextArea({
 
   return (
     <div>
-      <label htmlFor={id} className="text-base font-medium">
+      <label htmlFor={id} className={labelClass}>
         {label}
       </label>
       {hint ? (
@@ -136,7 +154,7 @@ export function AdminTextArea({
         aria-required="true"
         aria-invalid={error ? true : undefined}
         aria-describedby={[hint ? hintId : "", error ? errorId : ""].filter(Boolean).join(" ") || undefined}
-        className={adminAreaClass}
+        className={cn("mt-2", adminAreaClass)}
         onChange={(event) => {
           void registration.onChange(event);
           onValueChange?.(event.target.value);

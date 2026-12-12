@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmailScenarioFeedback } from "@/components/learning/email-scenario-feedback";
 import { SimulatedEmail } from "@/components/learning/simulated-email";
@@ -56,8 +57,8 @@ export function EmailSimulator({ scenario, moduleTitle }: EmailSimulatorProps) {
           tabIndex={-1}
           className="text-sm leading-6 text-muted-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          Tap the sender, any dotted wording, a link, or an attachment to mark it. Tap again to
-          clear it. Links stay on this page.
+          Gold highlights can be marked. Tap the sender, any dotted wording, a link, or an
+          attachment. Tap again to clear it. Links stay on this page.
         </p>
       )}
 
@@ -82,22 +83,23 @@ export function EmailSimulator({ scenario, moduleTitle }: EmailSimulatorProps) {
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <Button
               type="button"
-              variant="outline"
-              className="min-h-11 px-4"
+              variant="destructive"
+              className="min-h-12 px-4 text-base"
               onClick={() => {
                 choose("phishing");
               }}
             >
+              <ShieldAlert aria-hidden="true" />
               Phishing
             </Button>
             <Button
               type="button"
-              variant="outline"
-              className="min-h-11 px-4"
+              className="min-h-12 px-4 text-base"
               onClick={() => {
                 choose("safe");
               }}
             >
+              <ShieldCheck aria-hidden="true" />
               Safe
             </Button>
           </div>

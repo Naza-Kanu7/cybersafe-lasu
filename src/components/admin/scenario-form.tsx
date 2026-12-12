@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
 import { adminCopy, scenarioTypeLabels } from "@/data/admin";
-import { adminAreaClass } from "@/components/admin/admin-fields";
+import { AdminEditorHeading, adminAreaClass, adminControlClass, adminFormClass } from "@/components/admin/admin-fields";
+import { Notice } from "@/components/layout/notice";
 import { Button } from "@/components/ui/button";
-import { controlClass } from "@/components/auth/auth-fields";
 import {
   formatScenarioJson,
   isScenarioType,
@@ -96,17 +96,15 @@ export function ScenarioForm({ moduleId, scenarioIds, editing, onCancel, onSaved
   return (
     <form
       id={formId}
-      className="flex flex-col gap-5 rounded-xl border border-border bg-card p-4 sm:p-6"
+      className={adminFormClass}
       noValidate
       aria-busy={pending}
       onSubmit={onSubmit}
     >
-      <h2 className="text-xl font-semibold tracking-tight">
-        {editing ? adminCopy.editScenario : adminCopy.addScenario}
-      </h2>
+      <AdminEditorHeading>{editing ? adminCopy.editScenario : adminCopy.addScenario}</AdminEditorHeading>
       {editing ? null : (
         <div>
-          <label htmlFor={templateId} className="text-base font-medium">
+          <label htmlFor={templateId} className="text-sm font-medium">
             {adminCopy.scenarioTemplateLabel}
           </label>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">{adminCopy.scenarioTemplateHint}</p>
@@ -114,7 +112,7 @@ export function ScenarioForm({ moduleId, scenarioIds, editing, onCancel, onSaved
             <select
               id={templateId}
               value={templateType}
-              className={controlClass}
+              className={adminControlClass}
               onChange={(event) => {
                 const next = event.target.value;
                 if (isScenarioType(next)) {
@@ -135,7 +133,7 @@ export function ScenarioForm({ moduleId, scenarioIds, editing, onCancel, onSaved
         </div>
       )}
       <div>
-        <label htmlFor={jsonId} className="text-base font-medium">
+        <label htmlFor={jsonId} className="text-sm font-medium">
           {adminCopy.scenarioJsonLabel}
         </label>
         <p id={hintId} className="mt-1 text-sm leading-6 text-muted-foreground">
@@ -152,7 +150,7 @@ export function ScenarioForm({ moduleId, scenarioIds, editing, onCancel, onSaved
           aria-required="true"
           aria-invalid={!parsed.ok ? true : undefined}
           aria-describedby={`${hintId} ${issuesId}`}
-          className={`${adminAreaClass} min-h-80 font-mono text-sm`}
+          className={`mt-2 ${adminAreaClass} min-h-80 font-mono text-sm`}
           onChange={(event) => {
             setJson(event.target.value);
             setSubmitError(null);
@@ -162,24 +160,24 @@ export function ScenarioForm({ moduleId, scenarioIds, editing, onCancel, onSaved
       </div>
       <div id={issuesId} tabIndex={-1} role={announceIssues ? "alert" : undefined} className="outline-none">
         {parsed.ok ? (
-          <p className="text-sm font-medium text-foreground">
+          <p className="rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-sm font-medium text-success-800">
             {`${adminCopy.scenarioValid} ${scenarioTypeLabels[parsed.scenario.type]}.`}
           </p>
         ) : (
-          <>
-            <p className="text-sm font-medium text-destructive">{adminCopy.scenarioProblems}</p>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-destructive">
+          <div className="rounded-xl border border-danger-200 bg-danger-50 px-4 py-3">
+            <p className="text-sm font-medium text-danger">{adminCopy.scenarioProblems}</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-danger">
               {parsed.issues.map((issue, index) => (
                 <li key={`${index}-${issue}`}>{issue}</li>
               ))}
             </ul>
-          </>
+          </div>
         )}
       </div>
       {submitError ? (
-        <p role="alert" className="text-sm text-destructive">
+        <Notice tone="danger" role="alert">
           {submitError}
-        </p>
+        </Notice>
       ) : null}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" className="h-11 px-4" disabled={pending}>

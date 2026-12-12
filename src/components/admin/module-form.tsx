@@ -4,7 +4,8 @@ import { useEffect, useId, useMemo } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { adminCopy, moduleIconLabels, moduleKindLabels } from "@/data/admin";
-import { AdminSelect, AdminTextArea, AdminTextInput } from "@/components/admin/admin-fields";
+import { AdminEditorHeading, AdminSelect, AdminTextArea, AdminTextInput, adminFormClass } from "@/components/admin/admin-fields";
+import { Notice } from "@/components/layout/notice";
 import { Button } from "@/components/ui/button";
 import { contentLimits } from "@/lib/admin-content";
 import {
@@ -65,12 +66,12 @@ export function ModuleForm({ modules, editing, nextOrder, onCancel, onSaved }: M
   return (
     <form
       id={formId}
-      className="flex flex-col gap-5 rounded-xl border border-border bg-card p-4 sm:p-6"
+      className={adminFormClass}
       noValidate
       aria-busy={isSubmitting}
       onSubmit={handleSubmit(onSubmit)}
     >
-      <h2 className="text-xl font-semibold tracking-tight">{editing ? adminCopy.editModule : adminCopy.addModule}</h2>
+      <AdminEditorHeading>{editing ? adminCopy.editModule : adminCopy.addModule}</AdminEditorHeading>
       <div className="grid gap-5 sm:grid-cols-2">
         <AdminTextInput
           label={adminCopy.idLabel}
@@ -126,9 +127,9 @@ export function ModuleForm({ modules, editing, nextOrder, onCancel, onSaved }: M
         registration={register("description")}
       />
       {errors.root?.message ? (
-        <p role="alert" className="text-sm text-destructive">
+        <Notice tone="danger" role="alert">
           {errors.root.message}
-        </p>
+        </Notice>
       ) : null}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" className="h-11 px-4" disabled={isSubmitting}>

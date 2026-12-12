@@ -4,7 +4,8 @@ import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type UseFormRegisterReturn } from "react-hook-form";
 import { adminCopy, difficultyLabels, questionTypeLabels } from "@/data/admin";
-import { controlClass } from "@/components/auth/auth-fields";
+import { AdminEditorHeading, adminAreaClass, adminControlClass, adminFormClass } from "@/components/admin/admin-fields";
+import { Notice } from "@/components/layout/notice";
 import { Button } from "@/components/ui/button";
 import { questionLimits } from "@/lib/admin-questions";
 import {
@@ -42,9 +43,6 @@ const optionFields = [
   value: "a" | "b" | "c" | "d";
   label: string;
 }[];
-
-const areaClass =
-  "mt-2 min-h-28 w-full rounded-md border border-input bg-card px-3 py-2 text-base leading-6 text-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-destructive";
 
 export function QuestionForm({ modules, questions, editing, onCancel, onSaved }: QuestionFormProps) {
   const formId = useId();
@@ -88,14 +86,12 @@ export function QuestionForm({ modules, questions, editing, onCancel, onSaved }:
   return (
     <form
       id={formId}
-      className="flex flex-col gap-5 rounded-xl border border-border bg-card p-4 sm:p-6"
+      className={adminFormClass}
       noValidate
       aria-busy={isSubmitting}
       onSubmit={handleSubmit(onSubmit)}
     >
-      <h2 className="text-xl font-semibold tracking-tight">
-        {editing ? adminCopy.editQuestion : adminCopy.addQuestion}
-      </h2>
+      <AdminEditorHeading>{editing ? adminCopy.editQuestion : adminCopy.addQuestion}</AdminEditorHeading>
       <div className="grid gap-5 sm:grid-cols-3">
         <SelectField
           label={adminCopy.typeLabel}
@@ -152,8 +148,8 @@ export function QuestionForm({ modules, questions, editing, onCancel, onSaved }:
         error={errors.prompt?.message}
         registration={register("prompt")}
       />
-      <fieldset>
-        <legend className="text-base font-medium">{adminCopy.optionsLegend}</legend>
+      <fieldset className="rounded-2xl border border-border bg-neutral-50 p-4">
+        <legend className="px-1 text-sm font-medium">{adminCopy.optionsLegend}</legend>
         <p className="mt-1 text-sm leading-6 text-muted-foreground">{adminCopy.optionsHint}</p>
         <div className="mt-3 flex flex-col gap-4">
           {optionFields.map((field) => (
@@ -179,9 +175,9 @@ export function QuestionForm({ modules, questions, editing, onCancel, onSaved }:
         registration={register("explanation")}
       />
       {errors.root?.message ? (
-        <p role="alert" className="text-sm text-destructive">
+        <Notice tone="danger" role="alert">
           {errors.root.message}
-        </p>
+        </Notice>
       ) : null}
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button type="submit" disabled={isSubmitting} className="h-11 px-4">
@@ -225,7 +221,7 @@ function SelectField({
 
   return (
     <div>
-      <label htmlFor={id} className="text-base font-medium">
+      <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
       <select
@@ -233,7 +229,7 @@ function SelectField({
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className={`mt-2 ${controlClass}`}
+        className={`mt-2 ${adminControlClass}`}
         onChange={(event) => {
           void registration.onChange(event);
           onValueChange?.(event.target.value);
@@ -265,7 +261,7 @@ function TextInput({
 
   return (
     <div>
-      <label htmlFor={id} className="text-base font-medium">
+      <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
       <p id={hintId} className="mt-1 text-sm leading-6 text-muted-foreground">
@@ -280,7 +276,7 @@ function TextInput({
         aria-required="true"
         aria-invalid={error ? true : undefined}
         aria-describedby={`${hintId} ${error ? errorId : ""}`.trim()}
-        className={`mt-2 ${controlClass}`}
+        className={`mt-2 ${adminControlClass}`}
       />
       <FieldError id={errorId} message={error} />
     </div>
@@ -306,7 +302,7 @@ function TextArea({
 
   return (
     <div>
-      <label htmlFor={id} className="text-base font-medium">
+      <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
       <p id={hintId} className="mt-1 text-sm leading-6 text-muted-foreground">
@@ -320,7 +316,7 @@ function TextArea({
         aria-required="true"
         aria-invalid={error ? true : undefined}
         aria-describedby={`${hintId} ${error ? errorId : ""}`.trim()}
-        className={areaClass}
+        className={`mt-2 min-h-28 ${adminAreaClass}`}
       />
       <FieldError id={errorId} message={error} />
     </div>
@@ -366,7 +362,7 @@ function OptionRow({
         aria-required="true"
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className={`mt-2 ${controlClass}`}
+        className={`mt-2 ${adminControlClass}`}
       />
       <FieldError id={errorId} message={error} />
     </div>

@@ -3,6 +3,7 @@
 import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { authCopy } from "@/data/auth";
+import { InlineLoading } from "@/components/layout/page-loading";
 import { safeNextPath } from "@/lib/auth-redirect";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -26,11 +27,7 @@ export function RedirectIfAuthenticated({ children }: { children: ReactNode }) {
   }, [status, router]);
 
   if (status === "loading" || status === "authenticated") {
-    return (
-      <p role="status" className="text-base text-muted-foreground">
-        {authCopy.checkingSession}
-      </p>
-    );
+    return <InlineLoading label={authCopy.checkingSession} />;
   }
 
   return children;

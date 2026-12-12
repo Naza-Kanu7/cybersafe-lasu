@@ -1,3 +1,6 @@
+"use client";
+
+import { motion } from "framer-motion";
 import type { ModuleSummary } from "@/types/module";
 import { cn } from "@/lib/utils";
 import { ModuleIconBadge } from "@/components/module-icon";
@@ -8,9 +11,11 @@ type ModuleCardProps = {
 
 export function ModuleCard({ module }: ModuleCardProps) {
   return (
-    <article
+    <motion.article
+      whileHover={{ y: -3 }}
+      transition={{ duration: 0.2 }}
       className={cn(
-        "flex h-full flex-col gap-3 rounded-xl border bg-card p-5",
+        "flex h-full flex-col gap-3 rounded-2xl border bg-card p-5 shadow-sm transition-shadow hover:shadow-md",
         module.kind === "mini" ? "border-lasu-gold" : "border-border",
       )}
     >
@@ -28,9 +33,7 @@ export function ModuleCard({ module }: ModuleCardProps) {
         </span>
       </div>
       <h3 className="text-lg font-semibold tracking-tight">{module.title}</h3>
-      <p className="text-sm leading-6 text-muted-foreground">
-        {module.description}
-      </p>
-    </article>
+      <p className="text-sm leading-6 text-muted-foreground">{module.description}</p>
+    </motion.article>
   );
 }

@@ -4,21 +4,17 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { LoaderCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { authCopy } from "@/data/auth";
-import { ContinueAsGuestLink } from "@/components/auth/continue-as-guest";
-import { DemoAdminNote } from "@/components/auth/demo-admin-note";
+import { AuthAlert } from "@/components/auth/auth-alert";
 import { PasswordField, TextField } from "@/components/auth/auth-fields";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { authButtonClass, authInlineLinkClass, authQuietLinkClass } from "@/components/auth/auth-links";
+import { ContinueAsGuestLink } from "@/components/auth/continue-as-guest";
+import { Button } from "@/components/ui/button";
+import { authCopy } from "@/data/auth";
 import { loginFormSchema, toLoginInput, type LoginFormValues } from "@/lib/auth-form";
 import { safeNextPath } from "@/lib/auth-redirect";
-import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
-
-const secondaryLinkClass = cn(
-  buttonVariants({ variant: "outline", size: "lg" }),
-  "h-11 w-full bg-card px-5 text-base sm:w-auto",
-);
 
 export function LoginForm() {
   const router = useRouter();
@@ -47,58 +43,61 @@ export function LoginForm() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div>
+      <h1 className="text-heading-lg font-semibold">{authCopy.welcomeTitle}</h1>
       <form
-        className="flex flex-col gap-5 rounded-xl border border-border bg-card p-4 sm:p-6"
+        className="mt-8 flex flex-col gap-5"
         noValidate
         aria-busy={isSubmitting}
         onSubmit={handleSubmit(onSubmit)}
       >
         <TextField
           label={authCopy.emailLabel}
-          hint={authCopy.emailHint}
           type="email"
           autoComplete="username"
+          placeholder="name@email.com"
           error={errors.email?.message}
           registration={register("email")}
+          variant="auth"
         />
         <PasswordField
           label={authCopy.passwordLabel}
           autoComplete="current-password"
           error={errors.password?.message}
           registration={register("password")}
+          variant="auth"
+          headerAction={
+            <Link
+              href="/forgot-password"
+              className={`inline-flex min-h-11 items-center text-sm ${authInlineLinkClass}`}
+            >
+              {authCopy.forgotLink}
+            </Link>
+          }
         />
-        <p className="text-sm">
-          <Link
-            href="/forgot-password"
-            className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            {authCopy.forgotLink}
-          </Link>
-        </p>
-        {saveError ? (
-          <p role="alert" className="text-sm text-destructive">
-            {saveError}
-          </p>
-        ) : null}
-        <Button type="submit" disabled={isSubmitting} className="h-11 w-full px-5 text-base sm:w-auto">
-          {isSubmitting ? authCopy.submittingLogin : authCopy.submitLogin}
+        {saveError ? <AuthAlert message={saveError} /> : null}
+        <Button type="submit" disabled={isSubmitting} className={authButtonClass}>
+          {isSubmitting ? (
+            <>
+              <LoaderCircle className="size-4 motion-safe:animate-spin" aria-hidden="true" />
+              {authCopy.submittingLogin}
+            </>
+          ) : (
+            authCopy.submitLogin
+          )}
         </Button>
-        <p className="text-sm text-muted-foreground">
-          {authCopy.noAccount}{" "}
-          <Link
-            href="/register"
-            className="font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            {authCopy.registerLink}
-          </Link>
-        </p>
       </form>
-      <DemoAdminNote />
-      <div className="flex flex-col gap-3">
-        <p className="text-sm text-muted-foreground">{authCopy.orDivider}</p>
-        <ContinueAsGuestLink respectNext className={secondaryLinkClass} />
-      </div>
+      <p className="mt-6 text-center text-sm text-muted-foreground">
+        {authCopy.noAccount}{" "}
+        <Link href="/register" className={authInlineLinkClass}>
+          {authCopy.registerLink}
+        </Link>
+      </p>
+      <p className="mt-1 text-center">
+        <ContinueAsGuestLink respectNext className={authQuietLinkClass}>
+          Continue as guest
+        </ContinueAsGuestLink>
+      </p>
     </div>
   );
 }

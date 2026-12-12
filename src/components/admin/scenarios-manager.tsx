@@ -2,10 +2,17 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
+import { BookOpen, MessagesSquare, Plus } from "lucide-react";
 import { adminCopy, scenarioTypeLabels } from "@/data/admin";
+import { adminControlClass } from "@/components/admin/admin-fields";
+import { AdminDataTable } from "@/components/admin/admin-data-table";
+import { AdminRowActions } from "@/components/admin/admin-row-actions";
+import { AdminAlert, AdminLoading, AdminNotice } from "@/components/admin/admin-status";
 import { ScenarioForm } from "@/components/admin/scenario-form";
-import { controlClass } from "@/components/auth/auth-fields";
-import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/layout/empty-state";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { adminService } from "@/services";
 import type { Module } from "@/types/module";
 import type { Scenario } from "@/types/scenario";
@@ -108,30 +115,23 @@ export function ScenariosManager({ initialModuleId = "" }: ScenariosManagerProps
 
   if (!modules) {
     if (loadError) {
-      return (
-        <p role="alert" className="text-sm text-destructive">
-          {loadError}
-        </p>
-      );
+      return <AdminAlert message={loadError} />;
     }
-    return (
-      <p role="status" className="text-base text-muted-foreground">
-        {adminCopy.loadingModules}
-      </p>
-    );
+    return <AdminLoading label={adminCopy.loadingModules} />;
   }
 
   if (modules.length === 0) {
     return (
-      <p className="text-base text-muted-foreground">
-        {adminCopy.noModules}{" "}
-        <Link
-          href="/admin/modules"
-          className="font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          {adminCopy.noModulesLink}
-        </Link>
-      </p>
+      <EmptyState
+        icon={<BookOpen className="size-5" aria-hidden="true" />}
+        title={adminCopy.emptyModulesTitle}
+        description={adminCopy.noModules}
+        action={
+          <Link href="/admin/modules" className={cn(buttonVariants({ size: "lg" }), "h-11 px-4")}>
+            {adminCopy.noModulesLink}
+          </Link>
+        }
+      />
     );
   }
 
@@ -139,24 +139,16 @@ export function ScenariosManager({ initialModuleId = "" }: ScenariosManagerProps
 
   return (
     <div className="flex flex-col gap-6">
-      {notice ? (
-        <p ref={noticeRef} tabIndex={-1} role="status" className="text-sm font-medium text-foreground outline-none">
-          {notice}
-        </p>
-      ) : null}
-      {actionError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {actionError}
-        </p>
-      ) : null}
-      <div className="max-w-md">
+      {notice ? <AdminNotice message={notice} noticeRef={noticeRef} /> : null}
+      {actionError ? <AdminAlert message={actionError} /> : null}
+      <div className="max-w-md rounded-2xl border border-border bg-card p-4 shadow-xs">
         <label htmlFor={moduleFilterId} className="text-sm font-medium">
           {adminCopy.moduleLabel}
         </label>
         <select
           id={moduleFilterId}
           value={moduleId}
-          className={`mt-2 ${controlClass}`}
+          className={cn("mt-2", adminControlClass)}
           onChange={(event) => {
             setModuleId(event.target.value);
             setScenarios(null);
@@ -174,16 +166,8 @@ export function ScenariosManager({ initialModuleId = "" }: ScenariosManagerProps
           ))}
         </select>
       </div>
-      {loadError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {loadError}
-        </p>
-      ) : null}
-      {!scenarios && !loadError ? (
-        <p role="status" className="text-base text-muted-foreground">
-          {adminCopy.loadingScenarios}
-        </p>
-      ) : null}
+      {loadError ? <AdminAlert message={loadError} /> : null}
+      {!scenarios && !loadError ? <AdminLoading label={adminCopy.loadingScenarios} /> : null}
       {scenarios ? (
         <>
           {editor === "create" || editing ? (
@@ -203,99 +187,59 @@ export function ScenariosManager({ initialModuleId = "" }: ScenariosManagerProps
             />
           ) : (
             <Button type="button" className="h-11 w-fit px-4" onClick={() => setEditor("create")}>
+              <Plus aria-hidden="true" />
               {adminCopy.addScenario}
             </Button>
           )}
-          {scenarios.length === 0 ? (
-            <p className="text-base text-muted-foreground">{adminCopy.emptyScenarios}</p>
-          ) : (
-            <div className="overflow-x-auto rounded-xl border border-border bg-card">
-              <p className="px-4 pt-4 text-sm text-muted-foreground md:sr-only">{adminCopy.scrollHint}</p>
-              <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
-                <caption className="sr-only">{adminCopy.scenarios}</caption>
-                <thead>
-                  <tr className="border-b border-border">
-                    <th scope="col" className="px-4 py-3 font-medium">
-                      {adminCopy.typeLabel}
-                    </th>
-                    <th scope="col" className="px-4 py-3 font-medium">
-                      {adminCopy.titleLabel}
-                    </th>
-                    <th scope="col" className="px-4 py-3 font-medium">
-                      {adminCopy.actionsColumn}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {scenarios.map((scenario) => {
-                    const confirming = confirmDeleteId === scenario.id;
-                    return (
-                      <tr key={scenario.id} className="border-b border-border last:border-b-0">
-                        <td className="px-4 py-3 align-top whitespace-nowrap">{scenarioTypeLabels[scenario.type]}</td>
-                        <th scope="row" className="px-4 py-3 text-left align-top font-normal">
-                          {scenario.title}
-                        </th>
-                        <td className="px-4 py-3 align-top">
-                          {confirming ? (
-                            <div className="flex flex-col gap-2">
-                              <p className="text-sm">{adminCopy.deleteScenarioAsk}</p>
-                              <div className="flex flex-wrap gap-2">
-                                <Button
-                                  type="button"
-                                  variant="destructive"
-                                  className="h-11 px-3"
-                                  disabled={pendingDelete}
-                                  onClick={() => {
-                                    void removeScenario(scenario.id);
-                                  }}
-                                >
-                                  {adminCopy.confirmDelete}
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  className="h-11 bg-card px-3"
-                                  disabled={pendingDelete}
-                                  onClick={() => setConfirmDeleteId(null)}
-                                >
-                                  {adminCopy.cancel}
-                                </Button>
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="flex flex-wrap gap-2">
-                              <Button
-                                type="button"
-                                variant="outline"
-                                className="h-11 bg-card px-3"
-                                onClick={() => {
-                                  setNotice(null);
-                                  setEditor(scenario.id);
-                                }}
-                              >
-                                {adminCopy.edit}
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="destructive"
-                                className="h-11 px-3"
-                                onClick={() => {
-                                  setNotice(null);
-                                  setConfirmDeleteId(scenario.id);
-                                }}
-                              >
-                                {adminCopy.delete}
-                              </Button>
-                            </div>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
+          <AdminDataTable
+            rows={scenarios}
+            rowKey={(scenario) => scenario.id}
+            caption={adminCopy.scenarios}
+            minWidthClassName="min-w-[40rem]"
+            emptyTitle={adminCopy.emptyScenariosTitle}
+            emptyDescription={adminCopy.emptyScenarios}
+            emptyIcon={<MessagesSquare className="size-5" aria-hidden="true" />}
+            searchText={(scenario) => `${scenario.title} ${scenarioTypeLabels[scenario.type]}`}
+            columns={[
+              {
+                id: "type",
+                header: adminCopy.typeLabel,
+                sortValue: (scenario) => scenarioTypeLabels[scenario.type],
+                className: "whitespace-nowrap",
+                cell: (scenario) => <Badge variant="info">{scenarioTypeLabels[scenario.type]}</Badge>,
+              },
+              {
+                id: "title",
+                header: adminCopy.titleLabel,
+                rowHeader: true,
+                sortValue: (scenario) => scenario.title,
+                cell: (scenario) => <span className="font-medium">{scenario.title}</span>,
+              },
+              {
+                id: "actions",
+                header: adminCopy.actionsColumn,
+                cell: (scenario) => (
+                  <AdminRowActions
+                    confirming={confirmDeleteId === scenario.id}
+                    confirmText={adminCopy.deleteScenarioAsk}
+                    pending={pendingDelete}
+                    onEdit={() => {
+                      setNotice(null);
+                      setEditor(scenario.id);
+                    }}
+                    onAskDelete={() => {
+                      setNotice(null);
+                      setConfirmDeleteId(scenario.id);
+                    }}
+                    onConfirmDelete={() => {
+                      void removeScenario(scenario.id);
+                    }}
+                    onCancel={() => setConfirmDeleteId(null)}
+                  />
+                ),
+              },
+            ]}
+          />
         </>
       ) : null}
     </div>

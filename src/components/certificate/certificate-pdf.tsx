@@ -49,13 +49,20 @@ function CertificateDocument({ certificate, palette, logo }: CertificateDocument
     >
       <Page size="A4" orientation="landscape" style={styles.page}>
         <View style={styles.frame}>
-          <View style={styles.inner}>
+          <View style={styles.mid}>
+            <View style={styles.inner}>
             <View style={styles.header}>
               {logo ? <PdfImage src={logo} style={styles.logo} /> : null}
               <Text style={styles.institution}>{certificateCopy.institution}</Text>
               <Text style={styles.programme}>{certificateCopy.programme}</Text>
               <Text style={styles.title}>{certificateCopy.documentTitle}</Text>
               <View style={styles.rule} />
+              <View style={styles.sealWrap}>
+                <View style={styles.seal}>
+                  <Text style={styles.sealMark}>LASU</Text>
+                  <Text style={styles.sealSub}>CERTIFIED</Text>
+                </View>
+              </View>
               <Text style={styles.certifies}>{certificateCopy.certifies}</Text>
               <Text style={[styles.name, { fontSize: nameSize }]}>{certificate.studentName}</Text>
               <Text style={styles.statement}>{certificateCopy.statement}</Text>
@@ -81,6 +88,7 @@ function CertificateDocument({ certificate, palette, logo }: CertificateDocument
             <Text style={styles.footer}>
               {certificateCopy.programme} · {certificateCopy.institution}
             </Text>
+          </View>
           </View>
         </View>
       </Page>
@@ -115,16 +123,22 @@ function createStyles(palette: CertificatePalette) {
     },
     frame: {
       flex: 1,
-      borderWidth: 3,
+      borderWidth: 8,
+      borderColor: palette.gold,
+      padding: 4,
+    },
+    mid: {
+      flex: 1,
+      borderWidth: 2,
       borderColor: palette.blue,
-      padding: 8,
+      padding: 3,
     },
     inner: {
       flex: 1,
-      borderWidth: 1.5,
+      borderWidth: 1,
       borderColor: palette.gold,
-      paddingTop: 18,
-      paddingBottom: 14,
+      paddingTop: 16,
+      paddingBottom: 12,
       paddingHorizontal: 28,
     },
     header: {
@@ -159,6 +173,32 @@ function createStyles(palette: CertificatePalette) {
       height: 3,
       marginTop: 8,
       backgroundColor: palette.gold,
+    },
+    sealWrap: {
+      marginTop: 8,
+      alignItems: "center",
+    },
+    seal: {
+      width: 52,
+      height: 52,
+      borderRadius: 26,
+      backgroundColor: palette.blue,
+      borderWidth: 3,
+      borderColor: palette.gold,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    sealMark: {
+      color: palette.gold,
+      fontFamily: "Helvetica-Bold",
+      fontSize: 9,
+      letterSpacing: 1,
+    },
+    sealSub: {
+      marginTop: 1,
+      color: "#ffffff",
+      fontSize: 5,
+      letterSpacing: 0.6,
     },
     certifies: {
       marginTop: 12,

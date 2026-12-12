@@ -3,10 +3,10 @@ import { authFieldErrors } from "@/data/auth";
 import {
   accountPasswordProblem,
   isFullName,
-  isLasuEmail,
+  isEmailAddress,
   isMatricNumber,
   normalizeFullName,
-  normalizeLasuEmail,
+  normalizeEmail,
   normalizeMatric,
 } from "@/lib/account-credentials";
 import type {
@@ -36,7 +36,7 @@ export const forgotPasswordFormSchema = z
     email: z.string(),
   })
   .superRefine((value, ctx) => {
-    if (!isLasuEmail(value.email)) {
+    if (!isEmailAddress(value.email)) {
       ctx.addIssue({ code: "custom", message: authFieldErrors.email, path: ["email"] });
     }
   });
@@ -120,9 +120,9 @@ export function toChangePasswordInput(
 }
 
 export function toForgotPasswordInput(values: ForgotPasswordFormValues): ForgotPasswordInput {
-  if (!isLasuEmail(values.email)) {
+  if (!isEmailAddress(values.email)) {
     throw new Error("Forgot-password form values failed validation.");
   }
 
-  return { email: normalizeLasuEmail(values.email) };
+  return { email: normalizeEmail(values.email) };
 }

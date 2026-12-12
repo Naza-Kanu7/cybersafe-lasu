@@ -1,0 +1,16 @@
+---
+description: Visual design direction for all CyberSafe LASU UI work
+alwaysApply: true
+---
+
+# UI design direction
+
+Modern, polished, friendly-but-trustworthy learning app. Styling and layout only: keep existing behaviour, routes, services, and data flow.
+
+- Surfaces: white and soft grey (`bg-background`, `bg-card`). LASU deep blue for primary actions. Gold only for highlights, badges, and achievements.
+- Use theme tokens (`primary`, `accent`, `lasu-blue`, `lasu-gold`). Do not hardcode new brand hex values.
+- Shape and depth: `rounded-xl` / `rounded-2xl`, soft layered shadows, generous spacing, clear type hierarchy, subtle gradients.
+- Motion: Framer Motion for hover, press, and page transitions. Respect reduced motion.
+- Icons: lucide-react only, sized consistently with the control.
+- Every page includes designed empty, loading, and error states.
+- Keep WCAG AA contrast, visible focus, labels, and keyboard access. Mobile-first (360px). Few heavy images.

@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { authCopy, authFieldErrors } from "@/data/auth";
 import { PasswordField } from "@/components/auth/auth-fields";
 import { PasswordRequirements } from "@/components/auth/password-requirements";
+import { Notice } from "@/components/layout/notice";
 import { Button } from "@/components/ui/button";
 import {
   changePasswordFormSchema,
@@ -75,20 +76,24 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <section aria-labelledby="change-password-heading" className="max-w-xl">
-      <h2 id="change-password-heading" className="text-xl font-semibold tracking-tight">
-        {authCopy.changePasswordTitle}
-      </h2>
-      <p className="mt-2 text-base leading-7 text-muted-foreground">{authCopy.changePasswordIntro}</p>
+    <section aria-labelledby="change-password-heading">
       <form
-        className="mt-4 flex flex-col gap-5 rounded-xl border border-border bg-card p-4 sm:p-6"
+        className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6"
         noValidate
         aria-busy={isSubmitting}
         onSubmit={handleSubmit(onSubmit)}
       >
+        <div>
+          <h2 id="change-password-heading" className="font-heading text-xl font-semibold tracking-tight">
+            {authCopy.changePasswordTitle}
+          </h2>
+          <div className="mt-3 h-1 w-10 rounded-full bg-lasu-gold" aria-hidden="true" />
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">{authCopy.changePasswordIntro}</p>
+        </div>
         <PasswordField
           label={authCopy.currentPasswordLabel}
           autoComplete="current-password"
+          variant="auth"
           error={errors.currentPassword?.message}
           registration={register("currentPassword", {
             onChange: () => {
@@ -100,6 +105,7 @@ export function ChangePasswordForm() {
           <PasswordField
             label={authCopy.newPasswordLabel}
             autoComplete="new-password"
+            variant="auth"
             error={errors.newPassword?.message}
             describedBy={requirementsId}
             registration={register("newPassword", {
@@ -114,6 +120,7 @@ export function ChangePasswordForm() {
         <PasswordField
           label={authCopy.confirmNewPasswordLabel}
           autoComplete="new-password"
+          variant="auth"
           error={errors.confirmPassword?.message}
           registration={register("confirmPassword", {
             onChange: () => {
@@ -122,15 +129,11 @@ export function ChangePasswordForm() {
           })}
         />
         {saveError ? (
-          <p role="alert" className="text-sm text-destructive">
+          <Notice tone="danger" role="alert">
             {saveError}
-          </p>
+          </Notice>
         ) : null}
-        {saved ? (
-          <p role="status" className="text-sm font-medium text-primary">
-            {authCopy.passwordChanged}
-          </p>
-        ) : null}
+        {saved ? <Notice tone="success">{authCopy.passwordChanged}</Notice> : null}
         <Button type="submit" disabled={isSubmitting} className="h-11 w-full px-5 text-base sm:w-auto">
           {isSubmitting ? authCopy.savingPassword : authCopy.savePassword}
         </Button>

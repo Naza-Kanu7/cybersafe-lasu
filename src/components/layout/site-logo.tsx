@@ -11,7 +11,7 @@ export function SiteLogo({ className }: SiteLogoProps) {
     <Link
       href="/"
       className={cn(
-        "flex min-h-11 items-center gap-2.5 rounded-md outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lasu-gold",
+        "flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl text-foreground outline-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:bg-neutral-200",
         className,
       )}
     >
@@ -23,7 +23,7 @@ export function SiteLogo({ className }: SiteLogoProps) {
         loading="eager"
         className="size-10 shrink-0 rounded-full"
       />
-      <span className="text-sm font-semibold tracking-tight sm:text-base">
+      <span className="truncate font-heading text-sm font-semibold tracking-tight sm:text-base">
         CyberSafe LASU
       </span>
     </Link>

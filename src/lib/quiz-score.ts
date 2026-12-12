@@ -27,6 +27,9 @@ export type QuizRunResult = {
   missed: readonly MissedQuestion[];
 };
 
+/** Practice quizzes treat this score as a pass on the results screen. */
+export const QUIZ_PASS_PERCENTAGE = 70;
+
 export function quizPercentage(correctCount: number, questionCount: number): number {
   if (questionCount <= 0) {
     return 0;

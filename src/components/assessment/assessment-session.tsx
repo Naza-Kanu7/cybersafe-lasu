@@ -2,12 +2,17 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { Award, BookOpen, MessageSquare } from "lucide-react";
 import {
   AssessmentComparison,
   type AssessmentModuleTitle,
 } from "@/components/assessment/assessment-comparison";
 import { QuizRunner } from "@/components/learning/quiz-runner";
 import { ProgressBar } from "@/components/learning/progress-bar";
+import { StatusChip } from "@/components/learning/status-chip";
+import { PageHeader } from "@/components/layout/page-header";
+import { Skeleton } from "@/components/layout/skeleton";
+import { RingProgress } from "@/components/learning/ring-progress";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { certificateCopy } from "@/data/certificate";
 import { surveyCopy } from "@/data/survey";
@@ -189,7 +194,11 @@ export function AssessmentSession({ phase, questions, modules }: AssessmentSessi
   const preResult = open?.preResult ?? null;
   let details: ReactNode = null;
   if (phase === "pre" && saved) {
-    details = <p className="text-base leading-7">{preAssessmentIntro.savedNote}</p>;
+    details = (
+      <p className="rounded-2xl border border-border bg-card p-4 text-base leading-7 shadow-sm">
+        {preAssessmentIntro.savedNote}
+      </p>
+    );
   } else if (phase === "post" && saved && preResult) {
     details = (
       <AssessmentComparison
@@ -200,24 +209,34 @@ export function AssessmentSession({ phase, questions, modules }: AssessmentSessi
       />
     );
   } else if (phase === "post" && saved) {
-    details = <p className="text-base leading-7">{postAssessmentIntro.noPreComparison}</p>;
+    details = (
+      <p className="rounded-2xl border border-border bg-muted p-4 text-base leading-7">
+        {postAssessmentIntro.noPreComparison}
+      </p>
+    );
   }
 
   return (
     <div className="flex flex-col gap-8">
-      <header>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{intro.title}</h1>
-        <p className="mt-3 text-base leading-7 text-muted-foreground">{introduction}</p>
-      </header>
+      <PageHeader
+        kicker={phase === "pre" ? "Before the modules" : "After the modules"}
+        title={intro.title}
+        description={introduction}
+      />
 
       {gate.kind === "loading" ? (
-        <p role="status" className="text-base text-muted-foreground">
-          Loading assessment
-        </p>
+        <div role="status" className="flex flex-col gap-3">
+          <p className="text-sm text-muted-foreground">Loading assessment</p>
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-56 w-full" />
+        </div>
       ) : null}
 
       {gate.kind === "error" ? (
-        <div role="alert" className="flex flex-col items-start gap-4">
+        <div
+          role="alert"
+          className="flex flex-col items-start gap-4 rounded-2xl border border-destructive/30 bg-danger-50 p-5 shadow-sm"
+        >
           <p className="text-sm text-destructive">{gate.message}</p>
           {gate.needsConsent ? (
             <Link href={consentPath} className={outlineLinkClass}>
@@ -253,6 +272,7 @@ export function AssessmentSession({ phase, questions, modules }: AssessmentSessi
           allowRetry={phase === "post"}
           retryLabel={phase === "post" ? postAssessmentIntro.retakeLabel : undefined}
           onRetry={forgetSavedResult}
+          passPercentage={null}
           resultsDetails={details}
           resultsFooter={
             phase === "post" ? (
@@ -283,31 +303,35 @@ function LockedPostAssessment({
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-base leading-7">
-        {moduleCount > 0
-          ? `${completedModuleCount} of ${moduleCount} modules complete. This quiz opens at ${POST_ASSESSMENT_MODULE_THRESHOLD_PERCENT}% of modules, so ${required} of ${moduleCount} need to be complete.`
-          : `This quiz opens when at least ${POST_ASSESSMENT_MODULE_THRESHOLD_PERCENT}% of the modules are complete.`}
-      </p>
-      <ProgressBar
-        label="Modules complete"
-        value={moduleCount === 0 ? 0 : (completedModuleCount / moduleCount) * 100}
-        valueText={`${completedModuleCount} of ${moduleCount} modules`}
-      />
+      <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+        <p className="text-base leading-7">
+          {moduleCount > 0
+            ? `${completedModuleCount} of ${moduleCount} modules complete. This quiz opens at ${POST_ASSESSMENT_MODULE_THRESHOLD_PERCENT}% of modules, so ${required} of ${moduleCount} need to be complete.`
+            : `This quiz opens when at least ${POST_ASSESSMENT_MODULE_THRESHOLD_PERCENT}% of the modules are complete.`}
+        </p>
+        <ProgressBar
+          className="mt-4"
+          label="Modules complete"
+          value={moduleCount === 0 ? 0 : (completedModuleCount / moduleCount) * 100}
+          valueText={`${completedModuleCount} of ${moduleCount} modules`}
+        />
+      </div>
       <section aria-labelledby={headingId}>
-        <h2 id={headingId} className="text-xl font-semibold tracking-tight">
+        <h2 id={headingId} className="font-heading text-xl font-semibold tracking-tight">
           Modules
         </h2>
-        <ul className="mt-3 flex list-none flex-col">
+        <ul className="mt-4 flex list-none flex-col gap-3">
           {modules.map((item) => (
-            <li key={item.id} className="border-t border-border">
+            <li key={item.id}>
               <Link
                 href={modulePath(item.id)}
-                className="flex min-h-11 items-center justify-between gap-3 rounded-md px-1 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-sm outline-none transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:bg-lasu-blue-50 active:shadow-xs"
               >
                 <span className="font-medium">{item.title}</span>
-                <span className="text-sm text-muted-foreground">
-                  {item.completed ? "Complete" : "Not complete"}
-                </span>
+                <StatusChip
+                  status={item.completed ? "complete" : "not-started"}
+                  label={item.completed ? "Complete" : "Not complete"}
+                />
               </Link>
             </li>
           ))}
@@ -337,21 +361,32 @@ function SavedAssessment({
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h2 className="text-3xl font-semibold tracking-tight tabular-nums">
-          {result.correctCount} of {result.questionCount} correct
-        </h2>
-        <p className="mt-1 text-lg font-medium text-muted-foreground">{result.percentage}%</p>
-        {completed ? (
-          <p className="mt-2 text-sm text-muted-foreground">Completed {completed}</p>
-        ) : null}
+      <div className="flex flex-col items-start gap-4 rounded-2xl border border-border bg-card p-5 shadow-md sm:flex-row sm:items-center sm:p-6">
+        <RingProgress
+          value={result.percentage}
+          size={104}
+          stroke={9}
+          label={phase === "pre" ? "Pre-assessment score" : "Post-assessment score"}
+          valueText={`${result.correctCount} of ${result.questionCount} correct, ${result.percentage} percent`}
+        />
+        <div>
+          <h2 className="font-heading text-3xl font-semibold tracking-tight tabular-nums">
+            {result.correctCount} of {result.questionCount} correct
+          </h2>
+          <p className="mt-1 text-lg font-medium text-muted-foreground">{result.percentage}%</p>
+          {completed ? (
+            <p className="mt-2 text-sm text-muted-foreground">Completed {completed}</p>
+          ) : null}
+        </div>
       </div>
 
       {phase === "post" && preResult ? (
         <AssessmentComparison pre={preResult} post={result} modules={modules} />
       ) : null}
       {phase === "post" && !preResult ? (
-        <p className="text-base leading-7">{postAssessmentIntro.noPreComparison}</p>
+        <p className="rounded-2xl border border-border bg-muted p-4 text-base leading-7">
+          {postAssessmentIntro.noPreComparison}
+        </p>
       ) : null}
 
       <div className="flex flex-col gap-3 sm:flex-row">
@@ -376,12 +411,15 @@ function PostAssessmentLinks() {
   return (
     <>
       <Link href={certificatePath} className={primaryLinkClass}>
+        <Award aria-hidden="true" />
         {certificateCopy.viewAction}
       </Link>
       <Link href={feedbackPath} className={outlineLinkClass}>
+        <MessageSquare aria-hidden="true" />
         {surveyCopy.actionLabel}
       </Link>
       <Link href="/modules" className={outlineLinkClass}>
+        <BookOpen aria-hidden="true" />
         Back to modules
       </Link>
     </>

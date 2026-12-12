@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ChevronDown } from "lucide-react";
 import { useForm, type UseFormRegister } from "react-hook-form";
 import { consentNotice } from "@/data/consent";
 import {
@@ -15,13 +16,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { consentFormSchema, toParticipationInput, type ConsentFormValues } from "@/lib/consent-form";
 import { preAssessmentPath } from "@/lib/learning-paths";
+import { cn } from "@/lib/utils";
 import { assessmentService } from "@/services";
 
 const controlClass =
-  "h-11 w-full rounded-md border border-input bg-card px-3 text-base text-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-destructive";
+  "h-12 w-full appearance-none rounded-xl border border-border-strong bg-card px-3 pr-10 text-base text-foreground shadow-xs outline-none focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-destructive";
 
 const choiceClass =
-  "size-5 shrink-0 accent-primary outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "size-5 shrink-0 accent-primary outline-none";
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) {
@@ -29,7 +31,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   }
 
   return (
-    <p id={id} className="mt-1 text-sm text-destructive">
+    <p id={id} className="mt-2 text-sm text-destructive">
       {message}
     </p>
   );
@@ -42,6 +44,7 @@ function ChoiceGroup({
   options,
   error,
   register,
+  columns = false,
 }: {
   name: "priorTraining" | "mainDevice";
   legend: string;
@@ -49,6 +52,7 @@ function ChoiceGroup({
   options: readonly { value: string; label: string }[];
   error?: string;
   register: UseFormRegister<ConsentFormValues>;
+  columns?: boolean;
 }) {
   const hintId = useId();
   const errorId = useId();
@@ -62,11 +66,11 @@ function ChoiceGroup({
           {hint}
         </p>
       ) : null}
-      <div className="mt-2 flex flex-col">
+      <div className={cn("mt-3 grid gap-2", columns && "sm:grid-cols-2")}>
         {options.map((option) => (
           <label
             key={option.value}
-            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-1"
+            className="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border-2 border-border bg-card px-4 py-3 shadow-xs transition-colors has-[:checked]:border-primary has-[:checked]:bg-lasu-blue-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
           >
             <input
               {...register(name)}
@@ -127,13 +131,16 @@ export function ConsentForm() {
 
   return (
     <form
-      className="flex flex-col gap-6 rounded-xl border border-border bg-card p-4 sm:p-6"
+      className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6"
       noValidate
       aria-busy={isSubmitting}
       onSubmit={handleSubmit(onSubmit)}
     >
       <div>
-        <label htmlFor={agreeId} className="flex min-h-11 cursor-pointer items-start gap-3">
+        <label
+          htmlFor={agreeId}
+          className="flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border-2 border-lasu-gold bg-lasu-gold-50 px-4 py-3 has-[:checked]:border-primary has-[:checked]:bg-lasu-blue-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
+        >
           <input
             {...register("agreed")}
             id={agreeId}
@@ -149,30 +156,39 @@ export function ConsentForm() {
       </div>
 
       <section className="flex flex-col gap-5 border-t border-border pt-5" aria-labelledby="about-you">
-        <h2 id="about-you" className="text-xl font-semibold tracking-tight">
-          {profileFormCopy.sectionTitle}
-        </h2>
-        <p className="text-base leading-7 text-muted-foreground">{profileFormCopy.sectionIntro}</p>
+        <div>
+          <h2 id="about-you" className="font-heading text-xl font-semibold tracking-tight">
+            {profileFormCopy.sectionTitle}
+          </h2>
+          <div className="mt-3 h-1 w-12 rounded-full bg-lasu-gold" aria-hidden="true" />
+          <p className="mt-3 text-base leading-7 text-muted-foreground">{profileFormCopy.sectionIntro}</p>
+        </div>
 
         <div>
           <label htmlFor={levelId} className="text-base font-medium">
             {profileFormCopy.levelLabel}
           </label>
-          <select
-            {...register("level")}
-            id={levelId}
-            aria-required="true"
-            aria-invalid={levelError ? true : undefined}
-            aria-describedby={levelError ? levelErrorId : undefined}
-            className={`mt-2 ${controlClass}`}
-          >
-            <option value="">{profileFormCopy.levelPlaceholder}</option>
-            {studyLevelOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <div className="relative mt-2">
+            <select
+              {...register("level")}
+              id={levelId}
+              aria-required="true"
+              aria-invalid={levelError ? true : undefined}
+              aria-describedby={levelError ? levelErrorId : undefined}
+              className={controlClass}
+            >
+              <option value="">{profileFormCopy.levelPlaceholder}</option>
+              {studyLevelOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </div>
           <FieldError id={levelErrorId} message={levelError} />
         </div>
 
@@ -180,21 +196,27 @@ export function ConsentForm() {
           <label htmlFor={facultyId} className="text-base font-medium">
             {profileFormCopy.facultyLabel}
           </label>
-          <select
-            {...register("faculty")}
-            id={facultyId}
-            aria-required="true"
-            aria-invalid={facultyError ? true : undefined}
-            aria-describedby={facultyError ? facultyErrorId : undefined}
-            className={`mt-2 ${controlClass}`}
-          >
-            <option value="">{profileFormCopy.facultyPlaceholder}</option>
-            {facultyOptions.map((option) => (
-              <option key={option.value} value={option.label}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <div className="relative mt-2">
+            <select
+              {...register("faculty")}
+              id={facultyId}
+              aria-required="true"
+              aria-invalid={facultyError ? true : undefined}
+              aria-describedby={facultyError ? facultyErrorId : undefined}
+              className={controlClass}
+            >
+              <option value="">{profileFormCopy.facultyPlaceholder}</option>
+              {facultyOptions.map((option) => (
+                <option key={option.value} value={option.label}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </div>
           <FieldError id={facultyErrorId} message={facultyError} />
         </div>
 
@@ -204,6 +226,7 @@ export function ConsentForm() {
           options={priorTrainingOptions}
           error={errors.priorTraining?.message}
           register={register}
+          columns
         />
 
         <ChoiceGroup
@@ -213,11 +236,15 @@ export function ConsentForm() {
           options={mainDeviceOptions}
           error={errors.mainDevice?.message}
           register={register}
+          columns
         />
       </section>
 
       {saveError ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p
+          role="alert"
+          className="rounded-xl border border-destructive/30 bg-danger-50 px-4 py-3 text-sm text-destructive"
+        >
           {saveError}
         </p>
       ) : null}

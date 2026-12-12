@@ -1,13 +1,12 @@
 "use client";
 
 import { useRef } from "react";
-import Link from "next/link";
+import { Notice } from "@/components/layout/notice";
+import { QuizNextLink } from "@/components/learning/quiz-results";
 import { QuizRunner } from "@/components/learning/quiz-runner";
-import { buttonVariants } from "@/components/ui/button";
 import { useLearningProgress } from "@/hooks/use-learning-progress";
 import { modulePath } from "@/lib/learning-paths";
 import type { QuizRunResult, QuizRunnerQuestion } from "@/lib/quiz-score";
-import { cn } from "@/lib/utils";
 import type { QuizAttempt } from "@/types/assessment";
 
 type ModuleQuizProps = {
@@ -44,41 +43,27 @@ export function ModuleQuiz({ moduleId, moduleTitle, questions }: ModuleQuizProps
   }
 
   return (
-    <div className="flex max-w-2xl flex-col gap-8">
-      <header>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
+      <header className="max-w-2xl">
         <p className="text-sm font-semibold text-primary">{moduleTitle}</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Practice quiz</h1>
+        <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight sm:text-4xl">Practice quiz</h1>
         <p className="mt-3 text-base leading-7 text-muted-foreground">
           One question at a time. Check your answer, read the explanation, then continue.
         </p>
       </header>
 
       {loadError ? (
-        <p role="alert" className="text-sm text-destructive">
+        <Notice tone="danger" role="alert">
           {loadError}
-        </p>
+        </Notice>
       ) : null}
 
       <QuizRunner
         questions={questions}
         onComplete={onComplete}
-        resultsFooter={<BackToModule href={modulePath(moduleId)} />}
+        resultsFooter={<QuizNextLink href={modulePath(moduleId)}>Back to module</QuizNextLink>}
       />
     </div>
-  );
-}
-
-function BackToModule({ href }: { href: string }) {
-  return (
-    <Link
-      href={href}
-      className={cn(
-        buttonVariants({ variant: "outline", size: "lg" }),
-        "h-11 w-full px-5 sm:w-auto",
-      )}
-    >
-      Back to module
-    </Link>
   );
 }
 

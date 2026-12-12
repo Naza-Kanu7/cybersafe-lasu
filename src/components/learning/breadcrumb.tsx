@@ -25,7 +25,7 @@ export function Breadcrumb({ items }: BreadcrumbProps) {
               {item.href && !current ? (
                 <Link
                   href={item.href}
-                  className="inline-flex min-h-11 items-center rounded-md px-1 font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="inline-flex min-h-11 items-center rounded-lg px-1 font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:text-lasu-blue-950"
                 >
                   {item.label}
                 </Link>

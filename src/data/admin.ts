@@ -143,6 +143,20 @@ export const adminCopy = {
   stemHint: "Shared by the pre and post copies of one item. Lowercase words separated by hyphens.",
   actionsColumn: "Actions",
   scrollHint: "On a small screen, scroll the table sideways.",
+  openMenu: "Open admin menu",
+  closeMenu: "Close admin menu",
+  menuDescription: "Choose an admin section.",
+  searchLabel: "Search",
+  searchPlaceholder: "Search this list",
+  searchEmptyTitle: "No matches",
+  searchEmpty: "Nothing matches that search. Try a different word.",
+  sortBy: "Sort by",
+  clearSearch: "Clear search",
+  emptyModulesTitle: "No modules yet",
+  emptyLessonsTitle: "No lessons yet",
+  emptyScenariosTitle: "No scenarios yet",
+  emptyQuestionsTitle: "No questions yet",
+  emptyFilterTitle: "No matching questions",
   demoSummary: "Demonstration admin account",
   demoBody:
     "This account is created in this browser so you can open the admin area. It is not a student account.",
@@ -151,11 +165,11 @@ export const adminCopy = {
 } as const;
 
 export const adminSectionLinks = [
-  { href: "/admin", label: adminCopy.overview, exact: true },
-  { href: "/admin/modules", label: adminCopy.modules, exact: false },
-  { href: "/admin/lessons", label: adminCopy.lessons, exact: false },
-  { href: "/admin/scenarios", label: adminCopy.scenarios, exact: false },
-  { href: "/admin/questions", label: adminCopy.questions, exact: false },
+  { href: "/admin", label: adminCopy.overview, intro: adminCopy.intro, exact: true },
+  { href: "/admin/modules", label: adminCopy.modules, intro: adminCopy.modulesIntro, exact: false },
+  { href: "/admin/lessons", label: adminCopy.lessons, intro: adminCopy.lessonsIntro, exact: false },
+  { href: "/admin/scenarios", label: adminCopy.scenarios, intro: adminCopy.scenariosIntro, exact: false },
+  { href: "/admin/questions", label: adminCopy.questions, intro: adminCopy.questionsIntro, exact: false },
 ] as const;
 
 export const questionTypeLabels: Record<QuestionType, string> = {

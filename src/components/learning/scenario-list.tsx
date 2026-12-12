@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ClipboardPaste, KeyRound, Mail, MessagesSquare, ShieldAlert } from "lucide-react";
+import { EmptyState } from "@/components/layout/empty-state";
 import { scenarioPath } from "@/lib/learning-paths";
 import type { Scenario } from "@/types/scenario";
 
@@ -19,12 +20,19 @@ export function ScenarioList({ moduleId, moduleTitle, scenarios }: ScenarioListP
           {scenarioIntro(scenarios)}
         </p>
       </header>
-      <ol className="flex list-none flex-col gap-3">
+      {scenarios.length === 0 ? (
+        <EmptyState
+          icon={<MessagesSquare className="size-5" aria-hidden="true" />}
+          title="No scenarios yet"
+          description="This module has no scenarios to practise."
+        />
+      ) : (
+        <ol className="flex list-none flex-col gap-3">
         {scenarios.map((scenario, index) => (
           <li key={scenario.id}>
             <Link
               href={scenarioPath(moduleId, scenario.id)}
-              className="flex items-start gap-3 rounded-xl border border-border bg-card p-4 outline-none transition-colors hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm outline-none transition-shadow hover:border-primary/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:bg-lasu-blue-50"
             >
               <ScenarioGlyph type={scenario.type} />
               <span className="min-w-0">
@@ -37,7 +45,8 @@ export function ScenarioList({ moduleId, moduleTitle, scenarios }: ScenarioListP
             </Link>
           </li>
         ))}
-      </ol>
+        </ol>
+      )}
     </div>
   );
 }
@@ -70,7 +79,7 @@ function ScenarioGlyph({ type }: { type: Scenario["type"] }) {
   return (
     <span
       aria-hidden="true"
-      className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+      className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-lasu-blue-50 text-primary"
     >
       <ScenarioTypeIcon type={type} />
     </span>

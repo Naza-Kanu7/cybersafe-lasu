@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { adminCopy } from "@/data/admin";
 import { Container } from "@/components/layout/container";
+import { PageLoading } from "@/components/layout/page-loading";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
@@ -36,27 +37,24 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
   if (status === "authenticated" && user && user.role !== "admin") {
     return (
       <main className="py-8 sm:py-12">
-        <Container className="flex max-w-xl flex-col gap-4">
-          <h1 className="text-3xl font-semibold tracking-tight">{adminCopy.deniedTitle}</h1>
-          <p className="text-base leading-7 text-muted-foreground">{adminCopy.deniedBody}</p>
-          <Link href="/dashboard" className={cn(buttonVariants({ size: "lg" }), "h-11 w-fit px-5")}>
-            {adminCopy.deniedHome}
-          </Link>
+        <Container className="max-w-xl">
+          <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
+            <div>
+              <h1 className="font-heading text-3xl font-semibold tracking-tight">{adminCopy.deniedTitle}</h1>
+              <div className="mt-3 h-1 w-10 rounded-full bg-lasu-gold" aria-hidden="true" />
+            </div>
+            <p className="text-base leading-7 text-muted-foreground">{adminCopy.deniedBody}</p>
+            <Link href="/dashboard" className={cn(buttonVariants({ size: "lg" }), "h-11 w-fit px-5")}>
+              {adminCopy.deniedHome}
+            </Link>
+          </div>
         </Container>
       </main>
     );
   }
 
   if (!allowed) {
-    return (
-      <main className="py-8 sm:py-12">
-        <Container>
-          <p role="status" className="text-base text-muted-foreground">
-            {adminCopy.checking}
-          </p>
-        </Container>
-      </main>
-    );
+    return <PageLoading label={adminCopy.checking} />;
   }
 
   return children;

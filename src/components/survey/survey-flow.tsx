@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { SurveyForm } from "@/components/survey/survey-form";
 import { SurveyThanks } from "@/components/survey/survey-thanks";
+import { PageHeader } from "@/components/layout/page-header";
+import { Skeleton } from "@/components/layout/skeleton";
 import { surveyCopy } from "@/data/survey";
 import { surveyService } from "@/services";
 import type { SusResponse } from "@/types/survey";
@@ -47,19 +49,21 @@ export function SurveyFlow() {
 
   return (
     <div className="flex flex-col gap-8">
-      <header>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{surveyCopy.title}</h1>
-        <p className="mt-3 text-base leading-7 text-muted-foreground">{surveyCopy.intro}</p>
-      </header>
+      <PageHeader kicker="Usability survey" title={surveyCopy.title} description={surveyCopy.intro} />
 
       {state.kind === "loading" ? (
-        <p role="status" className="text-base text-muted-foreground">
-          {surveyCopy.loading}
-        </p>
+        <div role="status" className="flex flex-col gap-3">
+          <p className="text-sm text-muted-foreground">{surveyCopy.loading}</p>
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-40 w-full" />
+        </div>
       ) : null}
 
       {state.kind === "error" ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p
+          role="alert"
+          className="rounded-xl border border-destructive/30 bg-danger-50 px-4 py-3 text-sm text-destructive"
+        >
           {surveyCopy.loadError}
         </p>
       ) : null}

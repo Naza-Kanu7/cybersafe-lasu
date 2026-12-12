@@ -374,7 +374,7 @@ export const privacyNotice = {
       id: "account",
       title: "If you create an account",
       paragraphs: [
-        "Registration asks for your full name, your LASU email, your matric number, and a password. Those details, and any progress already in this browser, are saved in this browser for now.",
+        "Registration asks for your full name, your email, your matric number, and a password. Those details, and any progress already in this browser, are saved in this browser for now.",
         "A later version may store an account on a university server. This notice will be updated before that happens.",
       ],
     },

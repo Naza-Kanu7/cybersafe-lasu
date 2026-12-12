@@ -1,6 +1,8 @@
 "use client";
 
 import { useId } from "react";
+import { Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { AssessmentResult, ModuleScore } from "@/types/assessment";
 
 export type AssessmentModuleTitle = {
@@ -38,6 +40,14 @@ function formatScore(score: ModuleScore | undefined): string {
   }
 
   return `${score.correctCount} of ${score.questionCount}`;
+}
+
+function barWidth(score: ModuleScore | undefined): number {
+  if (!score || score.questionCount <= 0) {
+    return 0;
+  }
+
+  return Math.min(100, Math.max(0, Math.round((score.correctCount / score.questionCount) * 100)));
 }
 
 function moduleIds(
@@ -80,35 +90,55 @@ export function AssessmentComparison({
   const rows = moduleIds(modules, pre.byModule, post.byModule).filter(
     (id) => preScores.has(id) || postScores.has(id),
   );
+  const change = post.percentage - pre.percentage;
+  const ChangeIcon = change > 0 ? TrendingUp : change < 0 ? TrendingDown : Minus;
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4">
       <div>
-        <Heading id={headingId} className="text-xl font-semibold tracking-tight">
+        <Heading id={headingId} className="font-heading text-xl font-semibold tracking-tight">
           Pre and post comparison
         </Heading>
-        <p className="mt-2 text-base leading-7">{changeText(pre.percentage, post.percentage)}</p>
+        <div
+          className={cn(
+            "mt-3 flex items-start gap-3 rounded-2xl px-4 py-3",
+            change > 0 && "bg-success-50 text-success-800",
+            change < 0 && "bg-warning-50 text-warning-800",
+            change === 0 && "bg-muted text-foreground",
+          )}
+        >
+          <ChangeIcon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+          <p className="text-base leading-7">{changeText(pre.percentage, post.percentage)}</p>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <ScoreSummary label="Pre-assessment" result={pre} />
-        <ScoreSummary label="Post-assessment" result={post} />
+        <ScoreSummary label="Pre-assessment" result={pre} tone="pre" />
+        <ScoreSummary label="Post-assessment" result={post} tone="post" />
       </div>
 
-      <div>
-        <Subheading className="text-base font-semibold">By module</Subheading>
-        <ul className="mt-3 flex list-none flex-col gap-3">
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <Subheading className="font-heading text-base font-semibold">By module</Subheading>
+          <ul className="flex list-none gap-4 text-xs font-medium text-muted-foreground" aria-hidden="true">
+            <li className="flex items-center gap-1.5">
+              <span className="size-2.5 rounded-full bg-primary" />
+              Pre-assessment
+            </li>
+            <li className="flex items-center gap-1.5">
+              <span className="size-2.5 rounded-full bg-lasu-gold-700" />
+              Post-assessment
+            </li>
+          </ul>
+        </div>
+        <ul className="mt-4 flex list-none flex-col gap-5">
           {rows.map((id) => (
-            <li key={id} className="rounded-xl border border-border bg-card p-4">
+            <li key={id}>
               <p className="font-medium">{titles.get(id) ?? id}</p>
-              <p className="mt-2 text-sm leading-6">
-                <span className="text-muted-foreground">Pre-assessment: </span>
-                <span className="font-medium tabular-nums">{formatScore(preScores.get(id))}</span>
-              </p>
-              <p className="text-sm leading-6">
-                <span className="text-muted-foreground">Post-assessment: </span>
-                <span className="font-medium tabular-nums">{formatScore(postScores.get(id))}</span>
-              </p>
+              <div className="mt-2 flex flex-col gap-2">
+                <ScoreBar label="Pre-assessment" score={preScores.get(id)} tone="pre" />
+                <ScoreBar label="Post-assessment" score={postScores.get(id)} tone="post" />
+              </div>
             </li>
           ))}
         </ul>
@@ -117,14 +147,66 @@ export function AssessmentComparison({
   );
 }
 
-function ScoreSummary({ label, result }: { label: string; result: AssessmentResult }) {
+function ScoreSummary({
+  label,
+  result,
+  tone,
+}: {
+  label: string;
+  result: AssessmentResult;
+  tone: "pre" | "post";
+}) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{result.percentage}%</p>
+    <div
+      className={cn(
+        "rounded-2xl border bg-card p-4 shadow-sm sm:p-5",
+        tone === "post" ? "border-lasu-gold" : "border-border",
+      )}
+    >
+      <p className="text-sm font-medium text-muted-foreground">{label}</p>
+      <p className="mt-2 font-heading text-4xl font-semibold tracking-tight tabular-nums">
+        {result.percentage}%
+      </p>
       <p className="mt-1 text-sm text-muted-foreground">
         {result.correctCount} of {result.questionCount} correct
       </p>
+      <div aria-hidden="true" className="mt-4 h-2.5 overflow-hidden rounded-full bg-muted">
+        <div
+          className={cn(
+            "h-full rounded-full motion-safe:transition-[width]",
+            tone === "post" ? "bg-lasu-gold-700" : "bg-primary",
+          )}
+          style={{ width: `${result.percentage}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function ScoreBar({
+  label,
+  score,
+  tone,
+}: {
+  label: string;
+  score: ModuleScore | undefined;
+  tone: "pre" | "post";
+}) {
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <span className="text-muted-foreground">{label}</span>
+        <span className="font-medium tabular-nums">{formatScore(score)}</span>
+      </div>
+      <div aria-hidden="true" className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-muted">
+        <div
+          className={cn(
+            "h-full rounded-full motion-safe:transition-[width]",
+            tone === "post" ? "bg-lasu-gold-700" : "bg-primary",
+          )}
+          style={{ width: `${barWidth(score)}%` }}
+        />
+      </div>
     </div>
   );
 }

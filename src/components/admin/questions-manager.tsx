@@ -1,18 +1,42 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { CircleHelp, Plus } from "lucide-react";
 import { adminCopy, difficultyLabels, questionTypeLabels } from "@/data/admin";
+import { adminControlClass } from "@/components/admin/admin-fields";
+import { AdminDataTable } from "@/components/admin/admin-data-table";
+import { AdminRowActions } from "@/components/admin/admin-row-actions";
+import { AdminAlert, AdminLoading, AdminNotice } from "@/components/admin/admin-status";
 import { QuestionForm, type QuestionModuleOption } from "@/components/admin/question-form";
-import { controlClass } from "@/components/auth/auth-fields";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { adminService } from "@/services";
-import type { Question, QuestionType } from "@/types/question";
+import type { Question, QuestionDifficulty, QuestionType } from "@/types/question";
 
 type QuestionsManagerProps = {
   modules: readonly QuestionModuleOption[];
 };
 
 type TypeFilter = "all" | QuestionType;
+
+const difficultyRank: Record<QuestionDifficulty, number> = {
+  easy: 0,
+  medium: 1,
+  hard: 2,
+};
+
+const difficultyVariant: Record<QuestionDifficulty, "success" | "warning" | "danger"> = {
+  easy: "success",
+  medium: "warning",
+  hard: "danger",
+};
+
+const typeVariant: Record<QuestionType, "info" | "default" | "gold"> = {
+  practice: "info",
+  pre: "default",
+  post: "gold",
+};
 
 export function QuestionsManager({ modules }: QuestionsManagerProps) {
   const [questions, setQuestions] = useState<readonly Question[] | null>(null);
@@ -78,19 +102,11 @@ export function QuestionsManager({ modules }: QuestionsManagerProps) {
   }
 
   if (loadError) {
-    return (
-      <p role="alert" className="text-sm text-destructive">
-        {loadError}
-      </p>
-    );
+    return <AdminAlert message={loadError} />;
   }
 
   if (!questions) {
-    return (
-      <p role="status" className="text-base text-muted-foreground">
-        {adminCopy.loadingQuestions}
-      </p>
-    );
+    return <AdminLoading label={adminCopy.loadingQuestions} />;
   }
 
   const moduleTitle = new Map(modules.map((module) => [module.id, module.title]));
@@ -104,19 +120,12 @@ export function QuestionsManager({ modules }: QuestionsManagerProps) {
     return true;
   });
   const editing = typeof editor === "string" ? (questions.find((question) => question.id === editor) ?? null) : null;
+  const listEmpty = questions.length === 0;
 
   return (
     <div className="flex flex-col gap-6">
-      {notice ? (
-        <p ref={noticeRef} tabIndex={-1} role="status" className="text-sm font-medium text-foreground outline-none">
-          {notice}
-        </p>
-      ) : null}
-      {actionError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {actionError}
-        </p>
-      ) : null}
+      {notice ? <AdminNotice message={notice} noticeRef={noticeRef} /> : null}
+      {actionError ? <AdminAlert message={actionError} /> : null}
       {editor === "create" || editing ? (
         <QuestionForm
           key={editing?.id ?? "new"}
@@ -132,10 +141,11 @@ export function QuestionsManager({ modules }: QuestionsManagerProps) {
         />
       ) : (
         <Button type="button" className="h-11 w-fit px-4" onClick={() => setEditor("create")}>
+          <Plus aria-hidden="true" />
           {adminCopy.addQuestion}
         </Button>
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 rounded-2xl border border-border bg-card p-4 shadow-xs sm:grid-cols-2">
         <div>
           <label htmlFor={typeFilterId} className="text-sm font-medium">
             {adminCopy.filterType}
@@ -143,7 +153,7 @@ export function QuestionsManager({ modules }: QuestionsManagerProps) {
           <select
             id={typeFilterId}
             value={typeFilter}
-            className={`mt-2 ${controlClass}`}
+            className={cn("mt-2", adminControlClass)}
             onChange={(event) => setTypeFilter(event.target.value as TypeFilter)}
           >
             <option value="all">{adminCopy.filterAllTypes}</option>
@@ -159,7 +169,7 @@ export function QuestionsManager({ modules }: QuestionsManagerProps) {
           <select
             id={moduleFilterId}
             value={moduleFilter}
-            className={`mt-2 ${controlClass}`}
+            className={cn("mt-2", adminControlClass)}
             onChange={(event) => setModuleFilter(event.target.value)}
           >
             <option value="all">{adminCopy.filterAllModules}</option>
@@ -171,111 +181,75 @@ export function QuestionsManager({ modules }: QuestionsManagerProps) {
           </select>
         </div>
       </div>
-      <p className="text-sm text-muted-foreground">
-        Showing {visible.length} of {questions.length}
-      </p>
-      {questions.length === 0 ? (
-        <p className="text-base text-muted-foreground">{adminCopy.emptyList}</p>
-      ) : visible.length === 0 ? (
-        <p className="text-base text-muted-foreground">{adminCopy.emptyFilter}</p>
-      ) : (
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
-          <p className="px-4 pt-4 text-sm text-muted-foreground md:sr-only">{adminCopy.scrollHint}</p>
-          <table className="w-full min-w-[44rem] border-collapse text-left text-sm">
-            <caption className="sr-only">{adminCopy.questions}</caption>
-            <thead>
-              <tr className="border-b border-border">
-                <th scope="col" className="px-4 py-3 font-medium">
-                  {adminCopy.typeLabel}
-                </th>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  {adminCopy.moduleLabel}
-                </th>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  {adminCopy.difficultyLabel}
-                </th>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  {adminCopy.promptLabel}
-                </th>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  {adminCopy.actionsColumn}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((question) => {
-                const confirming = confirmDeleteId === question.id;
-                return (
-                  <tr key={question.id} className="border-b border-border last:border-b-0">
-                    <td className="px-4 py-3 align-top whitespace-nowrap">{questionTypeLabels[question.type]}</td>
-                    <td className="px-4 py-3 align-top whitespace-nowrap">
-                      {moduleTitle.get(question.moduleId) ?? question.moduleId}
-                    </td>
-                    <td className="px-4 py-3 align-top whitespace-nowrap">{difficultyLabels[question.difficulty]}</td>
-                    <th scope="row" className="max-w-md px-4 py-3 text-left align-top font-normal">
-                      <p className="line-clamp-3">{question.prompt}</p>
-                    </th>
-                    <td className="px-4 py-3 align-top">
-                      {confirming ? (
-                        <div className="flex flex-col gap-2">
-                          <p className="text-sm">{adminCopy.deleteAsk}</p>
-                          <div className="flex flex-wrap gap-2">
-                            <Button
-                              type="button"
-                              variant="destructive"
-                              className="h-11 px-3"
-                              disabled={pendingDelete}
-                              onClick={() => {
-                                void removeQuestion(question.id);
-                              }}
-                            >
-                              {adminCopy.confirmDelete}
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              className="h-11 bg-card px-3"
-                              disabled={pendingDelete}
-                              onClick={() => setConfirmDeleteId(null)}
-                            >
-                              {adminCopy.cancel}
-                            </Button>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="flex flex-wrap gap-2">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            className="h-11 bg-card px-3"
-                            onClick={() => {
-                              setNotice(null);
-                              setEditor(question.id);
-                            }}
-                          >
-                            {adminCopy.edit}
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            className="h-11 px-3"
-                            onClick={() => {
-                              setNotice(null);
-                              setConfirmDeleteId(question.id);
-                            }}
-                          >
-                            {adminCopy.delete}
-                          </Button>
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <AdminDataTable
+        rows={visible}
+        totalCount={questions.length}
+        rowKey={(question) => question.id}
+        caption={adminCopy.questions}
+        minWidthClassName="min-w-[44rem]"
+        emptyTitle={listEmpty ? adminCopy.emptyQuestionsTitle : adminCopy.emptyFilterTitle}
+        emptyDescription={listEmpty ? adminCopy.emptyList : adminCopy.emptyFilter}
+        emptyIcon={<CircleHelp className="size-5" aria-hidden="true" />}
+        searchText={(question) =>
+          `${question.prompt} ${questionTypeLabels[question.type]} ${difficultyLabels[question.difficulty]} ${moduleTitle.get(question.moduleId) ?? question.moduleId}`
+        }
+        columns={[
+          {
+            id: "type",
+            header: adminCopy.typeLabel,
+            sortValue: (question) => questionTypeLabels[question.type],
+            className: "whitespace-nowrap",
+            cell: (question) => <Badge variant={typeVariant[question.type]}>{questionTypeLabels[question.type]}</Badge>,
+          },
+          {
+            id: "module",
+            header: adminCopy.moduleLabel,
+            sortValue: (question) => moduleTitle.get(question.moduleId) ?? question.moduleId,
+            className: "whitespace-nowrap",
+            cell: (question) => moduleTitle.get(question.moduleId) ?? question.moduleId,
+          },
+          {
+            id: "difficulty",
+            header: adminCopy.difficultyLabel,
+            sortValue: (question) => difficultyRank[question.difficulty],
+            className: "whitespace-nowrap",
+            cell: (question) => (
+              <Badge variant={difficultyVariant[question.difficulty]}>{difficultyLabels[question.difficulty]}</Badge>
+            ),
+          },
+          {
+            id: "prompt",
+            header: adminCopy.promptLabel,
+            rowHeader: true,
+            sortValue: (question) => question.prompt,
+            className: "max-w-md",
+            cell: (question) => <p className="line-clamp-3">{question.prompt}</p>,
+          },
+          {
+            id: "actions",
+            header: adminCopy.actionsColumn,
+            cell: (question) => (
+              <AdminRowActions
+                confirming={confirmDeleteId === question.id}
+                confirmText={adminCopy.deleteAsk}
+                pending={pendingDelete}
+                onEdit={() => {
+                  setNotice(null);
+                  setEditor(question.id);
+                }}
+                onAskDelete={() => {
+                  setNotice(null);
+                  setConfirmDeleteId(question.id);
+                }}
+                onConfirmDelete={() => {
+                  void removeQuestion(question.id);
+                }}
+                onCancel={() => setConfirmDeleteId(null)}
+              />
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

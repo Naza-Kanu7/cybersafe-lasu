@@ -8,6 +8,8 @@ type ProgressBarProps = {
   label: string;
   /** Spoken value, for example "2 of 5 steps". Falls back to the percentage. */
   valueText?: string;
+  /** Taller track for a quiz that stays on screen while answering. */
+  prominent?: boolean;
   className?: string;
 };
 
@@ -19,7 +21,7 @@ function clampPercentage(value: number): number {
   return Math.min(100, Math.max(0, Math.round(value)));
 }
 
-export function ProgressBar({ value, label, valueText, className }: ProgressBarProps) {
+export function ProgressBar({ value, label, valueText, prominent = false, className }: ProgressBarProps) {
   const labelId = useId();
   const percentage = clampPercentage(value);
   const spoken = valueText ?? `${percentage} percent`;
@@ -39,7 +41,7 @@ export function ProgressBar({ value, label, valueText, className }: ProgressBarP
         aria-valuemax={100}
         aria-valuenow={percentage}
         aria-valuetext={spoken}
-        className="h-2 overflow-hidden rounded-full bg-muted"
+        className={cn("overflow-hidden rounded-full bg-muted", prominent ? "h-3" : "h-2")}
       >
         <div
           className="h-full rounded-full bg-primary motion-safe:transition-[width]"

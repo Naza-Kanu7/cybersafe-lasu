@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { authCopy } from "@/data/auth";
-import { Container } from "@/components/layout/container";
+import { PageLoading } from "@/components/layout/page-loading";
 import { useAuthStore } from "@/stores/auth-store";
 
 function subscribeToNothing(): () => void {
@@ -45,13 +45,9 @@ export function RequireAccount({ children }: { children: ReactNode }) {
 
   if (!ready || status !== "authenticated") {
     return (
-      <main className="py-8 sm:py-12">
-        <Container>
-          <p role="status" className="text-base text-muted-foreground">
-            {!ready || status === "loading" ? authCopy.checkingSession : authCopy.profileSignIn}
-          </p>
-        </Container>
-      </main>
+      <PageLoading
+        label={!ready || status === "loading" ? authCopy.checkingSession : authCopy.profileSignIn}
+      />
     );
   }
 

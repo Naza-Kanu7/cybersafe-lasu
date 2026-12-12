@@ -4,8 +4,9 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { adminCopy } from "@/data/admin";
-import { AdminSelect, AdminTextArea, AdminTextInput } from "@/components/admin/admin-fields";
+import { AdminEditorHeading, AdminSelect, AdminTextArea, AdminTextInput, adminFormClass } from "@/components/admin/admin-fields";
 import { LessonBody } from "@/components/learning/lesson-body";
+import { Notice } from "@/components/layout/notice";
 import { Button } from "@/components/ui/button";
 import { contentLimits, lessonsIn } from "@/lib/admin-content";
 import {
@@ -72,12 +73,12 @@ export function LessonForm({ modules, editing, moduleId, nextOrder, onCancel, on
   return (
     <form
       id={formId}
-      className="flex flex-col gap-5 rounded-xl border border-border bg-card p-4 sm:p-6"
+      className={adminFormClass}
       noValidate
       aria-busy={isSubmitting}
       onSubmit={handleSubmit(onSubmit)}
     >
-      <h2 className="text-xl font-semibold tracking-tight">{editing ? adminCopy.editLesson : adminCopy.addLesson}</h2>
+      <AdminEditorHeading>{editing ? adminCopy.editLesson : adminCopy.addLesson}</AdminEditorHeading>
       <div className="grid gap-5 sm:grid-cols-2">
         <AdminTextInput
           label={adminCopy.idLabel}
@@ -129,20 +130,22 @@ export function LessonForm({ modules, editing, moduleId, nextOrder, onCancel, on
           onValueChange={setPreview}
         />
         <section aria-label={adminCopy.lessonPreview} className="min-w-0">
-          <p className="text-base font-medium">{adminCopy.lessonPreview}</p>
-          <div className="mt-2 min-h-40 rounded-md border border-border bg-background p-4">
+          <p className="text-sm font-medium">{adminCopy.lessonPreview}</p>
+          <div className="mt-2 min-h-40 rounded-2xl border border-border bg-neutral-50 p-4 shadow-xs">
             {previewText ? (
               <LessonBody content={previewText} headingLevel="h3" />
             ) : (
-              <p className="text-base text-muted-foreground">{adminCopy.lessonPreviewEmpty}</p>
+              <p className="rounded-xl border border-dashed border-border-strong px-4 py-6 text-sm leading-6 text-muted-foreground">
+                {adminCopy.lessonPreviewEmpty}
+              </p>
             )}
           </div>
         </section>
       </div>
       {errors.root?.message ? (
-        <p role="alert" className="text-sm text-destructive">
+        <Notice tone="danger" role="alert">
           {errors.root.message}
-        </p>
+        </Notice>
       ) : null}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" className="h-11 px-4" disabled={isSubmitting}>

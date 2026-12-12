@@ -2,7 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { Bot, Check, X } from "lucide-react";
+import { DecisionCardStack } from "@/components/learning/decision-card-stack";
 import { ProgressBar } from "@/components/learning/progress-bar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { scenarioPath } from "@/lib/learning-paths";
@@ -141,20 +143,30 @@ function PasteStep({
         valueText={`${index + 1} of ${total}`}
       />
 
-      <section aria-labelledby={headingId} className="flex flex-col gap-3">
-        <h2
-          id={headingId}
-          ref={headingRef}
-          tabIndex={-1}
-          className={cn("text-xl font-semibold tracking-tight", focusableHeading)}
-        >
-          {card.label}
-        </h2>
+      <DecisionCardStack
+        eyebrow="Clipboard"
+        headingId={headingId}
+        headingRef={headingRef}
+        title={card.label}
+        index={index}
+        total={total}
+        legend="Is it safe to paste this into an AI tool?"
+        choice={choice}
+        left={{ value: "not-safe", label: "Not safe" }}
+        right={{ value: "safe", label: "Safe" }}
+        onChoose={onChoose}
+      >
         <p className="text-sm leading-6 text-muted-foreground">{card.context}</p>
-        <p className="rounded-xl border border-border bg-card p-4 text-base leading-7 break-words whitespace-pre-wrap">
-          {card.clipboardText}
-        </p>
-      </section>
+        <div className="mt-3 rounded-xl border border-border bg-neutral-50 p-3">
+          <p className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+            <Bot className="size-4 text-primary" aria-hidden="true" />
+            Pasting into an AI tool
+          </p>
+          <p className="mt-2 font-mono text-sm leading-6 break-words whitespace-pre-wrap">
+            {card.clipboardText}
+          </p>
+        </div>
+      </DecisionCardStack>
 
       {choice ? (
         <ChoiceFeedback
@@ -165,35 +177,7 @@ function PasteStep({
           isLast={index === total - 1}
           onNext={onNext}
         />
-      ) : (
-        <fieldset className="m-0 min-w-0 border-0 p-0">
-          <legend className="text-base font-semibold">
-            Is it safe to paste this into an AI tool?
-          </legend>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11 px-4"
-              onClick={() => {
-                onChoose("not-safe");
-              }}
-            >
-              Not safe
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11 px-4"
-              onClick={() => {
-                onChoose("safe");
-              }}
-            >
-              Safe
-            </Button>
-          </div>
-        </fieldset>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -214,6 +198,7 @@ function ChoiceFeedback({
   onNext: () => void;
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const reduce = useReducedMotion() === true;
 
   useEffect(() => {
     headingRef.current?.focus();
@@ -222,31 +207,49 @@ function ChoiceFeedback({
   return (
     <motion.section
       aria-labelledby="paste-result-heading"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.18 }}
+      initial={reduce ? false : { opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reduce ? 0 : 0.28, ease: "easeOut" }}
       className="flex flex-col gap-4"
     >
       <div
         className={cn(
-          "rounded-xl border p-4",
-          correct ? "border-primary/30 bg-primary/5" : "border-destructive/30 bg-destructive/5",
+          "rounded-2xl border-2 p-5 shadow-sm",
+          correct ? "border-success-600 bg-success-50" : "border-danger-600 bg-danger-50",
         )}
       >
-        <h3
-          id="paste-result-heading"
-          ref={headingRef}
-          tabIndex={-1}
-          className={cn(
-            "text-2xl font-semibold tracking-tight",
-            focusableHeading,
-            correct ? "text-primary" : "text-destructive",
-          )}
-        >
-          {correct ? "Correct" : "Incorrect"}
-        </h3>
-        <p className="mt-2 text-base leading-7">{verdictSentence(pastingIsSafe, choice)}</p>
-        <p className="mt-2 text-base leading-7">{feedback}</p>
+        <div className="flex items-start gap-3">
+          <motion.span
+            aria-hidden="true"
+            initial={reduce ? false : { opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 18 }}
+            className={cn(
+              "flex size-10 shrink-0 items-center justify-center rounded-full",
+              correct
+                ? "bg-success-700 text-success-foreground"
+                : "bg-danger-700 text-danger-foreground",
+            )}
+          >
+            {correct ? <Check className="size-5" /> : <X className="size-5" />}
+          </motion.span>
+          <div className="min-w-0">
+            <h3
+              id="paste-result-heading"
+              ref={headingRef}
+              tabIndex={-1}
+              className={cn(
+                "text-2xl font-semibold tracking-tight",
+                focusableHeading,
+                correct ? "text-success-800" : "text-danger-800",
+              )}
+            >
+              {correct ? "Correct" : "Incorrect"}
+            </h3>
+            <p className="mt-2 text-base leading-7">{verdictSentence(pastingIsSafe, choice)}</p>
+            <p className="mt-2 text-base leading-7">{feedback}</p>
+          </div>
+        </div>
       </div>
       <Button type="button" variant="outline" className="min-h-11 px-4 sm:w-fit" onClick={onNext}>
         {isLast ? "See your result" : "Next snippet"}

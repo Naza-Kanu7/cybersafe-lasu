@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { authCopy, authFieldErrors } from "@/data/auth";
 import { TextField } from "@/components/auth/auth-fields";
+import { Notice } from "@/components/layout/notice";
 import { Button } from "@/components/ui/button";
 import { profileFormSchema, toUpdateProfileInput, type ProfileFormValues } from "@/lib/account-form";
 import { useAuthStore } from "@/stores/auth-store";
@@ -57,25 +58,29 @@ export function ProfileForm() {
   }
 
   return (
-    <section aria-labelledby="profile-details-heading" className="max-w-xl">
-      <h2 id="profile-details-heading" className="text-xl font-semibold tracking-tight">
-        Your details
-      </h2>
+    <section aria-labelledby="profile-details-heading">
       <form
-        className="mt-4 flex flex-col gap-5 rounded-xl border border-border bg-card p-4 sm:p-6"
+        className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6"
         noValidate
         aria-busy={isSubmitting}
         onSubmit={handleSubmit(onSubmit)}
       >
         <div>
-          <p className="text-base font-medium">{authCopy.emailLabel}</p>
+          <h2 id="profile-details-heading" className="font-heading text-xl font-semibold tracking-tight">
+            Your details
+          </h2>
+          <div className="mt-3 h-1 w-10 rounded-full bg-lasu-gold" aria-hidden="true" />
+        </div>
+        <div className="rounded-xl bg-neutral-50 px-4 py-3">
+          <p className="text-sm font-medium">{authCopy.emailLabel}</p>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">{authCopy.emailLockedHint}</p>
-          <p className="mt-2 text-base break-all">{user.email}</p>
+          <p className="mt-2 text-sm font-medium break-all">{user.email}</p>
         </div>
         <TextField
           label={authCopy.nameLabel}
           hint={authCopy.nameHint}
           autoComplete="name"
+          variant="auth"
           error={errors.name?.message}
           registration={register("name", {
             onChange: () => {
@@ -88,6 +93,7 @@ export function ProfileForm() {
           hint={authCopy.matricHint}
           inputMode="numeric"
           autoComplete="off"
+          variant="auth"
           error={errors.matricNumber?.message}
           registration={register("matricNumber", {
             onChange: () => {
@@ -97,15 +103,11 @@ export function ProfileForm() {
         />
         <p className="text-sm leading-6 text-muted-foreground">{authCopy.temporaryNotice}</p>
         {saveError ? (
-          <p role="alert" className="text-sm text-destructive">
+          <Notice tone="danger" role="alert">
             {saveError}
-          </p>
+          </Notice>
         ) : null}
-        {saved ? (
-          <p role="status" className="text-sm font-medium text-primary">
-            {authCopy.profileSaved}
-          </p>
-        ) : null}
+        {saved ? <Notice tone="success">{authCopy.profileSaved}</Notice> : null}
         <Button type="submit" disabled={isSubmitting} className="h-11 w-full px-5 text-base sm:w-auto">
           {isSubmitting ? authCopy.savingProfile : authCopy.saveProfile}
         </Button>

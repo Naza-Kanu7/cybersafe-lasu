@@ -3,10 +3,10 @@ import { authFieldErrors } from "@/data/auth";
 import {
   accountPasswordProblem,
   isFullName,
-  isLasuEmail,
+  isEmailAddress,
   isMatricNumber,
   normalizeFullName,
-  normalizeLasuEmail,
+  normalizeEmail,
   normalizeMatric,
 } from "@/lib/account-credentials";
 import type { AuthService, RegisterInput } from "@/services/auth-service";
@@ -142,7 +142,7 @@ function readStoredUser(value: unknown): StoredUser | null {
     !isHex(passwordHash, 64) ||
     Number.isNaN(Date.parse(createdAt)) ||
     !isFullName(name) ||
-    !isLasuEmail(email) ||
+    !isEmailAddress(email) ||
     !isMatricNumber(matricNumber)
   ) {
     return null;
@@ -151,7 +151,7 @@ function readStoredUser(value: unknown): StoredUser | null {
   return {
     id,
     name,
-    email: normalizeLasuEmail(email),
+    email: normalizeEmail(email),
     matricNumber: normalizeMatric(matricNumber),
     role: value.role,
     participantId,
@@ -204,7 +204,7 @@ function assertRegister(input: RegisterInput): void {
   if (!isFullName(input.name)) {
     throw new Error(authFieldErrors.name);
   }
-  if (!isLasuEmail(input.email)) {
+  if (!isEmailAddress(input.email)) {
     throw new Error(authFieldErrors.email);
   }
   if (!isMatricNumber(input.matricNumber)) {
@@ -405,7 +405,7 @@ export function createLocalAuthService(
     register(input) {
       return enqueue(async () => {
         assertRegister(input);
-        const email = normalizeLasuEmail(input.email);
+        const email = normalizeEmail(input.email);
         const matricNumber = normalizeMatric(input.matricNumber);
         const file = await loadUsersReady();
         if (file.users.some((user) => user.email === email)) {
@@ -443,10 +443,10 @@ export function createLocalAuthService(
 
     login(input) {
       return enqueue(async () => {
-        const email = normalizeLasuEmail(input.email);
+        const email = normalizeEmail(input.email);
         const password = input.password;
         const file = await loadUsersReady();
-        const stored = isLasuEmail(email)
+        const stored = isEmailAddress(email)
           ? file.users.find((user) => user.email === email)
           : undefined;
         const salt = stored?.passwordSalt ?? "00000000000000000000000000000000";
@@ -559,10 +559,10 @@ export function createLocalAuthService(
 
     requestPasswordReset(input) {
       return enqueue(async () => {
-        if (!isLasuEmail(input.email)) {
+        if (!isEmailAddress(input.email)) {
           throw new Error(authFieldErrors.email);
         }
-        // Mock flow: a LASU email is enough. No message is sent and no password changes.
+        // Mock flow: a valid email is enough. No message is sent and no password changes.
       });
     },
   };

@@ -3,7 +3,7 @@
 import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { authCopy } from "@/data/auth";
-import { Container } from "@/components/layout/container";
+import { PageLoading } from "@/components/layout/page-loading";
 import { useAuthStore } from "@/stores/auth-store";
 
 /**
@@ -30,15 +30,7 @@ export function RequireLearner({ children }: { children: ReactNode }) {
   }, [status, pathname, router]);
 
   if (!allowed) {
-    return (
-      <main className="py-8 sm:py-12">
-        <Container>
-          <p role="status" className="text-base text-muted-foreground">
-            {authCopy.checkingSession}
-          </p>
-        </Container>
-      </main>
-    );
+    return <PageLoading label={authCopy.checkingSession} />;
   }
 
   return children;

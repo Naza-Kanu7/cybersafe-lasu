@@ -2,25 +2,32 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import { ClipboardCheck, ClipboardList, Download, Gauge, TrendingUp, Users } from "lucide-react";
 import {
   adminCopy,
   assessmentExportFilename,
   surveyExportFilename,
 } from "@/data/admin";
+import { AdminAlert } from "@/components/admin/admin-status";
+import { SectionHeading } from "@/components/layout/section-heading";
+import { Skeleton } from "@/components/layout/skeleton";
+import { StatCard } from "@/components/layout/stat-card";
+import { Button } from "@/components/ui/button";
 import { downloadTextFile } from "@/lib/download-file";
 import { formatSusScore } from "@/lib/sus-score";
 import { adminService } from "@/services";
 import type { AdminOverview, CompletionRate } from "@/types/admin";
-import { Button } from "@/components/ui/button";
 
 const AdminCharts = dynamic(
   () => import("@/components/admin/admin-charts").then((mod) => mod.AdminCharts),
   {
     ssr: false,
     loading: () => (
-      <p role="status" className="text-base text-muted-foreground">
-        {adminCopy.loadingCharts}
-      </p>
+      <div role="status" className="grid gap-4 lg:grid-cols-2">
+        <p className="sr-only">{adminCopy.loadingCharts}</p>
+        <Skeleton className="h-80 rounded-2xl" />
+        <Skeleton className="h-80 rounded-2xl" />
+      </div>
     ),
   },
 );
@@ -37,16 +44,6 @@ function formatGain(pre: number | null, post: number | null): string {
   const gain = Math.round((post - pre) * 10) / 10;
   const text = formatSusScore(gain);
   return gain > 0 ? `+${text}` : text;
-}
-
-function Stat({ label, value, detail }: { label: string; value: string; detail: string }) {
-  return (
-    <article className="rounded-xl border border-border bg-card p-4">
-      <p className="text-sm font-medium text-muted-foreground">{label}</p>
-      <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
-      <p className="mt-1 text-sm leading-6 text-muted-foreground">{detail}</p>
-    </article>
-  );
 }
 
 export function AdminOverview() {
@@ -95,18 +92,19 @@ export function AdminOverview() {
   }
 
   if (loadError) {
-    return (
-      <p role="alert" className="text-sm text-destructive">
-        {loadError}
-      </p>
-    );
+    return <AdminAlert message={loadError} />;
   }
 
   if (!overview) {
     return (
-      <p role="status" className="text-base text-muted-foreground">
-        {adminCopy.loadingOverview}
-      </p>
+      <div role="status">
+        <p className="sr-only">{adminCopy.loadingOverview}</p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }, (_, index) => (
+            <Skeleton key={index} className="h-36 rounded-2xl" />
+          ))}
+        </div>
+      </div>
     );
   }
 
@@ -115,45 +113,52 @@ export function AdminOverview() {
   const courseDetail = course
     ? `${course.completed} of ${course.total} ${adminCopy.ofParticipants}`
     : adminCopy.notAvailable;
+  const gain = formatGain(overview.preAverage, overview.postAverage);
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Stat
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <StatCard
           label={adminCopy.participants}
           value={String(overview.participantCount)}
-          detail={adminCopy.participantsDetail}
+          hint={adminCopy.participantsDetail}
+          icon={<Users className="size-4" aria-hidden="true" />}
         />
-        <Stat label={adminCopy.courseCompletion} value={courseValue} detail={courseDetail} />
-        <Stat
+        <StatCard
+          label={adminCopy.courseCompletion}
+          value={courseValue}
+          hint={courseDetail}
+          icon={<ClipboardCheck className="size-4" aria-hidden="true" />}
+        />
+        <StatCard
           label={adminCopy.preAverage}
           value={overview.preAverage == null ? adminCopy.notAvailable : `${formatSusScore(overview.preAverage)}%`}
-          detail={`${overview.preCount} of ${overview.participantCount} ${adminCopy.ofParticipants}`}
+          hint={`${overview.preCount} of ${overview.participantCount} ${adminCopy.ofParticipants}`}
+          icon={<ClipboardList className="size-4" aria-hidden="true" />}
         />
-        <Stat
+        <StatCard
           label={adminCopy.postAverage}
           value={overview.postAverage == null ? adminCopy.notAvailable : `${formatSusScore(overview.postAverage)}%`}
-          detail={`${overview.postCount} of ${overview.participantCount} ${adminCopy.ofParticipants}`}
+          hint={`${overview.postCount} of ${overview.participantCount} ${adminCopy.ofParticipants}`}
+          icon={<ClipboardCheck className="size-4" aria-hidden="true" />}
         />
-        <Stat
+        <StatCard
           label={adminCopy.susAverage}
           value={overview.averageSusScore == null ? adminCopy.notAvailable : formatSusScore(overview.averageSusScore)}
-          detail={`${overview.susResponseCount} ${adminCopy.responses}`}
+          hint={`${overview.susResponseCount} ${adminCopy.responses}`}
+          icon={<Gauge className="size-4" aria-hidden="true" />}
         />
-        <Stat
+        <StatCard
           label={adminCopy.gain}
-          value={formatGain(overview.preAverage, overview.postAverage)}
-          detail={adminCopy.gainDetail}
+          value={gain}
+          hint={adminCopy.gainDetail}
+          tone={gain.startsWith("+") ? "gold" : "default"}
+          icon={<TrendingUp className="size-4" aria-hidden="true" />}
         />
       </div>
-      <section aria-labelledby="export-heading" className="flex flex-col gap-4">
-        <div>
-          <h2 id="export-heading" className="text-xl font-semibold tracking-tight">
-            {adminCopy.exportTitle}
-          </h2>
-          <p className="mt-2 text-base leading-7 text-muted-foreground">{adminCopy.exportIntro}</p>
-        </div>
-        <div className="flex flex-col gap-3 sm:flex-row">
+      <section aria-labelledby="export-heading" className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+        <SectionHeading id="export-heading" title={adminCopy.exportTitle} description={adminCopy.exportIntro} />
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
           <Button
             type="button"
             className="h-11 px-4"
@@ -163,6 +168,7 @@ export function AdminOverview() {
               void exportFile("assessment");
             }}
           >
+            <Download aria-hidden="true" />
             {exporting === "assessment" ? adminCopy.exporting : adminCopy.exportAssessments}
           </Button>
           <Button
@@ -175,13 +181,14 @@ export function AdminOverview() {
               void exportFile("survey");
             }}
           >
+            <Download aria-hidden="true" />
             {exporting === "survey" ? adminCopy.exporting : adminCopy.exportSurvey}
           </Button>
         </div>
         {exportError ? (
-          <p role="alert" className="text-sm text-destructive">
-            {exportError}
-          </p>
+          <div className="mt-4">
+            <AdminAlert message={exportError} />
+          </div>
         ) : null}
       </section>
       <AdminCharts overview={overview} />

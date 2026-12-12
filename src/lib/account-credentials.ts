@@ -6,8 +6,8 @@ import {
 } from "@/lib/password-strength";
 import type { PasswordRequirement } from "@/types/scenario";
 
-const LASU_EMAIL =
-  /^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?@lasu\.edu\.ng$/i;
+const EMAIL =
+  /^[a-z0-9](?:[a-z0-9._%+-]{0,62}[a-z0-9])?@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i;
 
 const MATRIC_NUMBER = /^\d{8,12}$/;
 
@@ -40,12 +40,13 @@ export function isFullName(value: string): boolean {
   return name.length >= 3 && name.length <= 80 && FULL_NAME.test(name);
 }
 
-export function normalizeLasuEmail(value: string): string {
+export function normalizeEmail(value: string): string {
   return value.trim().toLowerCase();
 }
 
-export function isLasuEmail(value: string): boolean {
-  return LASU_EMAIL.test(normalizeLasuEmail(value));
+export function isEmailAddress(value: string): boolean {
+  const email = normalizeEmail(value);
+  return email.length <= 254 && EMAIL.test(email);
 }
 
 export function normalizeMatric(value: string): string {

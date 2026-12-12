@@ -6,7 +6,22 @@ import { ProgressBar } from "@/components/learning/progress-bar";
 import { QuizQuestion } from "@/components/learning/quiz-question";
 import { QuizResults, type QuizSaveState } from "@/components/learning/quiz-results";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/layout/empty-state";
+import { useSiteChromeHeight } from "@/hooks/use-site-chrome-height";
 import { gradeQuiz, type QuizRunResult, type QuizRunnerQuestion } from "@/lib/quiz-score";
+
+type Phase = "answer" | "feedback" | "results";
+
+function submitLabel(phase: Phase, index: number, total: number): string {
+  if (phase === "answer") {
+    return "Check answer";
+  }
+  if (index < total - 1) {
+    return "Next question";
+  }
+
+  return "See results";
+}
 
 const stepMotion = {
   initial: { opacity: 0, y: 8 },
@@ -14,8 +29,6 @@ const stepMotion = {
   exit: { opacity: 0, y: -8 },
   transition: { duration: 0.2, ease: "easeOut" as const },
 };
-
-type Phase = "answer" | "feedback" | "results";
 
 type QuizRunnerProps = {
   questions: readonly QuizRunnerQuestion[];
@@ -32,6 +45,11 @@ type QuizRunnerProps = {
   /** Extra result content, such as a pre/post comparison. */
   resultsDetails?: ReactNode;
   resultsFooter?: ReactNode;
+  /**
+   * Percentage that counts as a pass. Null hides pass and fail wording.
+   * Practice quizzes use the shared pass mark.
+   */
+  passPercentage?: number | null;
 };
 
 export function QuizRunner({
@@ -42,7 +60,9 @@ export function QuizRunner({
   onRetry,
   resultsDetails,
   resultsFooter,
+  passPercentage,
 }: QuizRunnerProps) {
+  const chromeHeight = useSiteChromeHeight();
   const [phase, setPhase] = useState<Phase>("answer");
   const [index, setIndex] = useState(0);
   const [attempt, setAttempt] = useState(0);
@@ -53,7 +73,12 @@ export function QuizRunner({
   const finishing = useRef(false);
 
   if (questions.length === 0) {
-    return <p className="text-base text-muted-foreground">This quiz has no questions yet.</p>;
+    return (
+      <EmptyState
+        title="No questions yet"
+        description="This quiz has no questions yet."
+      />
+    );
   }
 
   const question = questions[index];
@@ -143,11 +168,17 @@ export function QuizRunner({
     <MotionConfig reducedMotion="user">
       <div className="flex flex-col gap-6">
         {phase !== "results" ? (
-          <ProgressBar
-            label="Quiz progress"
-            value={(answeredCount / questions.length) * 100}
-            valueText={`Question ${index + 1} of ${questions.length}`}
-          />
+          <div
+            className="sticky z-30 border-b border-border bg-background py-3"
+            style={{ top: chromeHeight }}
+          >
+            <ProgressBar
+              prominent
+              label="Quiz progress"
+              value={(answeredCount / questions.length) * 100}
+              valueText={`Question ${index + 1} of ${questions.length}`}
+            />
+          </div>
         ) : null}
 
         <AnimatePresence mode="wait" initial={false}>
@@ -162,6 +193,7 @@ export function QuizRunner({
                 retryLabel={retryLabel}
                 details={resultsDetails}
                 footer={resultsFooter}
+                passPercentage={passPercentage}
               />
             </motion.div>
           ) : question ? (
@@ -186,7 +218,7 @@ export function QuizRunner({
                 className="h-11 w-full px-5 sm:w-auto"
                 disabled={phase === "answer" && !selectedId}
               >
-                {phase === "answer" ? "Check answer" : "Next"}
+                {submitLabel(phase, index, questions.length)}
               </Button>
             </motion.form>
           ) : null}
